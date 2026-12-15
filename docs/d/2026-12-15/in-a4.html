@@ -16,7 +16,7 @@ a{color:var(--t);text-decoration:none}a.src{font-size:13px;color:var(--mute)}
 
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.kpi div[hidden]{display:none}.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:var(--mute)}
 .mx{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mx>div{border-radius:10px;padding:8px;font-size:14px;min-height:96px}.mx .h{font-size:12px;font-weight:700;margin-bottom:4px}.q1{background:#fee2e2}.q2{background:#e0e7ff}.q3{background:#fef3c7}.q4{background:#f3f4f6}
-.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;border:1px solid var(--line);background:white;border-radius:10px;padding:9px;font:inherit;cursor:pointer}.tabs button[aria-selected=true]{background:#dbeafe;color:#1e40af;border-color:#2563eb}[hidden]{display:none!important}.checks{list-style:none;padding:0}.checks label{display:flex;gap:8px;margin:6px 0}.checks input{width:20px;height:20px;flex-shrink:0}p,li{overflow-wrap:anywhere}progress{width:100%;accent-color:var(--t)}.lock{position:static}.src{display:block}.mx p{margin:6px 0}#gate{max-width:430px;margin:auto;padding:20px}input,button{font:inherit}h3{font-size:14px}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;border:1px solid var(--line);background:white;border-radius:10px;padding:9px;font:inherit;cursor:pointer}.tabs button[aria-selected=true]{background:#dbeafe;color:#1e40af;border-color:#2563eb}[hidden]{display:none!important}.checks{list-style:none;padding:0}.checks label{display:flex;gap:8px;margin:6px 0}.checks input{width:20px;height:20px;flex-shrink:0}p,li{overflow-wrap:anywhere}progress{width:100%;accent-color:var(--t)}.lock{position:static}.src{display:block}.mx p{margin:6px 0}#gate{max-width:430px;margin:auto;padding:20px}input,button{font:inherit}input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}#gate .lock{font-size:16px}h3{font-size:14px}
 
 [data-store]{display:block;width:100%;padding:7px;margin:4px 0 10px;border:1px solid var(--line);border-radius:6px}[data-send]{padding:10px;border:0;border-radius:8px;background:var(--t);color:white;cursor:pointer}
 .wrap{max-width:1280px}.sub{font-size:13px}
@@ -43,6 +43,22 @@ footer{max-width:1280px;margin:20px auto;padding:12px}footer button{padding:8px;
 .wk label span{flex:1 1 200px}.wk [data-store]{display:inline-block;width:110px;margin:0}.wk .wide-input{width:100%}
 .wk-saved{background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 10px}
 
+[data-tab=tl]{--tab:#7c3aed;--tab-ink:#5b21b6}
+.tl-card h3{margin:14px 0 4px;font-size:16px}.tl-card h4{margin:10px 0 2px;font-size:15px;color:#454b54}
+.tl-now{border:2px solid #7c3aed;background:#f5f0ff}
+.tl-list{list-style:none;margin:6px 0;padding:0}
+.tl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.tl-row:first-child{border-top:0}
+.tl-name{flex:1 1 220px;min-width:0;font-weight:600}
+.tl-acts{display:flex;gap:8px;flex:0 0 auto}
+.tl-btn{min-height:44px;min-width:88px;padding:8px 14px;border:1px solid #7c3aed;border-radius:10px;background:#7c3aed;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.tl-btn.tl-dl{background:#fff;color:#5b21b6}
+.tl-btn:disabled{opacity:.55;cursor:wait}
+.tl-st{flex:1 0 100%;font-size:14px;color:#454b54;min-height:0}.tl-st:empty{display:none}.tl-st.err{color:#b91c1c;font-weight:600}
+.tl-card summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.tl-week{margin-left:8px;border-top:1px solid var(--line)}
+@media(max-width:520px){.tl-acts{flex:1 0 100%}.tl-btn{flex:1}}
+
 .cluster-school{--k:#2563eb;--bg:#eff6ff}
 .cluster-evening{--k:#7c3aed;--bg:#f5f3ff}
 .cluster-star{--k:#d97706;--bg:#fffbeb}
@@ -65,7 +81,7 @@ a{color:#1e40af}
 .tabs button{border-color:var(--tab);color:var(--tab-ink)}
 .tabs button[aria-selected=true]{background:var(--tab);border-color:var(--tab);color:white;font-weight:700;font-size:19px}
 @media print{.card{background:white;border-left:1px solid var(--line)}}
-</style></head><body referrerpolicy="no-referrer"><main id="gate"><h1>Tùng &amp; Bách</h1><form class="lock" id="unlock"><label for="password">Mật khẩu</label><p><input id="password" type="password" autocomplete="current-password" required></p><label><input id="remember" type="checkbox"> Nhớ mật khẩu trên máy này</label><p><button>Mở</button></p><p role="status" id="error"></p></form></main><div id="content"></div><script id="payload" type="application/octet-stream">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</script><script src="../../assets/crypto.js" referrerpolicy="no-referrer"></script><script>function initChecks(){initFeedback();
+</style></head><body referrerpolicy="no-referrer"><main id="gate"><h1>Tùng &amp; Bách</h1><form class="lock" id="unlock"><label for="password">Mật khẩu</label><p><input id="password" type="password" autocomplete="current-password" required></p><label><input id="remember" type="checkbox"> Nhớ mật khẩu trên máy này</label><p><button>Mở</button></p><p role="status" id="error"></p></form></main><div id="content"></div><script id="payload" type="application/octet-stream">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</script><script src="../../assets/crypto.js" referrerpolicy="no-referrer"></script><script>function initChecks(){initFeedback();
 function markToday(){const now=new Date();const today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');document.querySelectorAll('[data-date]').forEach(el=>{el.classList.toggle('today',el.dataset.date===today);if(el.dataset.date===today)el.setAttribute('aria-current','date');else el.removeAttribute('aria-current');});}markToday();setInterval(markToday,60000);
 const forget=document.getElementById('forget-password');if(forget)forget.onclick=()=>{if(window.KD)KD.crypto.clearPassword();else{try{localStorage.removeItem('kd.pw');sessionStorage.removeItem('kd.pw');}catch(e){}}forget.textContent='Đã quên mật khẩu, đang khoá lại…';location.reload();};
 
@@ -108,8 +124,33 @@ finally{document.querySelectorAll('[data-send]').forEach(b=>b.disabled=false);}
 
 const blob=Uint8Array.from(atob(document.getElementById('payload').textContent),c=>c.charCodeAt(0));
 async function unlock(pw,remember=false){try{const data=await KD.crypto.decryptBuffer(blob.buffer,pw);
-document.getElementById('content').innerHTML=data.body+'<footer><button id="forget-password">Quên mật khẩu đã nhớ</button></footer>';document.getElementById('gate').remove();
+window.__kdSecret=pw;document.getElementById('content').innerHTML=data.body+'<footer><button id="forget-password">Quên mật khẩu đã nhớ</button></footer>';document.getElementById('gate').remove();
 await KD.crypto.savePassword(pw,remember,blob.buffer);initChecks();}catch(e){KD.crypto.clearPassword();document.getElementById('error').textContent='Không mở được trang. Kiểm tra mật khẩu và trình duyệt.';}}
 document.getElementById('unlock').addEventListener('submit',e=>{e.preventDefault();unlock(document.getElementById('password').value,document.getElementById('remember').checked);});
 KD.crypto.loadPassword().then(remembered=>{if(remembered)unlock(remembered,KD.crypto.isRemembered());});
+
+(function(){
+function E(m){const e=new Error(m);e.tl=true;return e;}
+async function siteKey(){const s=window.__kdSecret;if(!s)throw E('Chưa mở khoá trang. Tải lại trang rồi nhập mật khẩu.');
+if(typeof s!=='string')return s;const salt=btoa(String.fromCharCode(...blob.slice(9,25)));return KD.crypto.keyFor(s,salt,new DataView(blob.buffer).getUint32(5,false));}
+async function fetchPdf(url){let r;try{r=await fetch(url);}catch(e){throw E('Không tải được tệp. Kiểm tra mạng rồi bấm lại.');}
+if(!r.ok)throw E('Không tải được tệp (lỗi '+r.status+'). Tệp có thể chưa được đăng.');
+const buf=await r.arrayBuffer();if(buf.byteLength<53||new TextDecoder().decode(new Uint8Array(buf,0,4))!=='KDPF')throw E('Tệp tải về không đúng định dạng.');
+const key=await siteKey();try{return await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,25,12)},key,buf.slice(37));}
+catch(e){throw E('Không giải mã được tệp (sai khoá hoặc tệp hỏng).');}}
+async function sha(bytes){const d=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));return [...d].map(x=>x.toString(16).padStart(2,'0')).join('');}
+document.addEventListener('click',async ev=>{
+const btn=ev.target.closest&&ev.target.closest('.tl-btn');if(!btn)return;const row=btn.closest('.tl-row');if(!row)return;
+const st=row.querySelector('.tl-st'),btns=row.querySelectorAll('.tl-btn'),act=btn.dataset.act,base=row.closest('[data-tl-base]').dataset.tlBase;
+if(row.dataset.busy)return;row.dataset.busy='1';btns.forEach(b=>b.disabled=true);st.className='tl-st';st.textContent='Đang tải…';
+const win=act==='open'?window.open('','_blank'):null;
+try{const pdf=await fetchPdf(base+row.dataset.tl+'.bin');st.textContent='Đang giải mã…';
+window.KD_TL_LAST={id:row.dataset.tl,size:pdf.byteLength,sha256:await sha(pdf)};
+const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));setTimeout(()=>URL.revokeObjectURL(url),120000);
+if(win&&!win.closed){win.location.href=url;st.textContent='Đã mở trong tab mới.';}
+else{const a=document.createElement('a');a.href=url;a.download=row.dataset.fname||'tai-lieu';document.body.appendChild(a);a.click();a.remove();
+st.textContent=act==='open'?'Trình duyệt chặn tab mới nên đã tải về máy.':'Đã tải về máy.';}}
+catch(e){if(win&&!win.closed)win.close();st.className='tl-st err';st.textContent=(e&&e.tl?e.message:'Có lỗi: '+(e&&e.message||e))+' Bấm lại để thử lần nữa.';}
+finally{delete row.dataset.busy;btns.forEach(b=>b.disabled=false);}});
+})();
 </script></body></html>
