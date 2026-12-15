@@ -4,7 +4,8 @@
   window.KD = window.KD || {};
 
   const MAGIC = "KDLY";
-  const PW_KEY = "kd.pw";
+  const PW_KEY = "kd.key.v7";
+  let activeSalt, activeIterations;
 
   class BadPasswordError extends Error {
     constructor(message = "Sai mật khẩu") {
@@ -57,7 +58,7 @@
       },
       passwordKey,
       { name: "AES-GCM", length: 256 },
-      false,
+      true,
       ["encrypt", "decrypt"]
     );
 
@@ -142,6 +143,7 @@
     const inflated = await new Response(stream).arrayBuffer();
     const text = new TextDecoder().decode(inflated);
 
+    activeSalt = salt; activeIterations = iterations;
     return JSON.parse(text);
   }
 
@@ -171,13 +173,25 @@
     return promise;
   }
 
-  function savePassword(password, remember = false) {
+  async function savePassword(secret, remember = false, buffer) {
+    const salt = buffer ? new Uint8Array(buffer,9,16) : activeSalt;
+    const iterations = buffer ? new DataView(buffer).getUint32(5,false) : activeIterations;
+    const key = await resolveKey(secret,salt,iterations);
+    const raw = arrayBufferToBase64(await crypto.subtle.exportKey('raw',key));
     clearPassword();
-    try { (remember ? localStorage : sessionStorage).setItem(PW_KEY, password); } catch (err) {}
+    activeSalt=salt; activeIterations=iterations;
+    try { (remember ? localStorage : sessionStorage).setItem(PW_KEY,JSON.stringify({raw,salt:arrayBufferToBase64(salt),iterations})); } catch(e) {}
   }
-  function loadPassword() {
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try { const value = window[name].getItem(PW_KEY); if (value) return value; } catch (err) {}
+  async function loadPassword() {
+    for (const name of ['localStorage','sessionStorage']) {
+      try {
+        window[name].removeItem('kd.pw');
+        const value=JSON.parse(window[name].getItem(PW_KEY));
+        if(value) {
+          activeSalt=base64ToBytes(value.salt); activeIterations=value.iterations;
+          return await crypto.subtle.importKey('raw',base64ToBytes(value.raw),{name:'AES-GCM'},true,['encrypt','decrypt']);
+        }
+      } catch(e) {}
     }
     return null;
   }
@@ -186,16 +200,16 @@
   }
   function clearPassword() {
     for (const name of ['localStorage', 'sessionStorage']) {
-      try { window[name].removeItem(PW_KEY); } catch (err) {}
+      try { window[name].removeItem(PW_KEY); window[name].removeItem('kd.pw'); } catch (err) {}
     }
     keyCache.clear();
   }
 
   async function encryptFeedback(payload, password, options = {}) {
     if (!password) throw new BadPasswordError();
-    const salt = options.salt || crypto.getRandomValues(new Uint8Array(16));
+    const salt = isCryptoKey(password) ? activeSalt : (options.salt || crypto.getRandomValues(new Uint8Array(16)));
     const iv = options.iv || crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveKey(password, salt, 600000);
+    const key = await resolveKey(password, salt, 600000);
     const blob = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key,
       new TextEncoder().encode(JSON.stringify(payload)));
     return {v:1, day:payload.day, blob:arrayBufferToBase64(blob),
