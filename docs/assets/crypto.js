@@ -58,7 +58,7 @@
       passwordKey,
       { name: "AES-GCM", length: 256 },
       false,
-      ["decrypt"]
+      ["encrypt", "decrypt"]
     );
 
     keyCache.set(cacheKey, key);
@@ -74,9 +74,8 @@
     return bytes;
   }
 
-  /* A "secret" is either the password the reader typed or an already-derived AES key.
-   * A remembered device stores the derived key and never the password: the key comes back
-   * from IndexedDB non-extractable, so it can decrypt this site and yield nothing else. */
+  /* Decryption accepts a password or an already-derived AES key.
+   * The lock screen chooses localStorage (remember) or sessionStorage (default). */
   function isCryptoKey(value) {
     return !!value &&
       typeof value === "object" &&
@@ -172,37 +171,45 @@
     return promise;
   }
 
-  function savePassword(password) {
-    try {
-      sessionStorage.setItem(PW_KEY, password);
-    } catch (err) {
-      // Intentional swallow: Safari private mode may throw on sessionStorage access.
-    }
+  function savePassword(password, remember = false) {
+    clearPassword();
+    try { (remember ? localStorage : sessionStorage).setItem(PW_KEY, password); } catch (err) {}
   }
-
   function loadPassword() {
-    try {
-      return sessionStorage.getItem(PW_KEY);
-    } catch (err) {
-      // Intentional swallow: Safari private mode may throw on sessionStorage access.
-      return null;
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try { const value = window[name].getItem(PW_KEY); if (value) return value; } catch (err) {}
     }
+    return null;
+  }
+  function isRemembered() {
+    try { return localStorage.getItem(PW_KEY) !== null; } catch (err) { return false; }
+  }
+  function clearPassword() {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try { window[name].removeItem(PW_KEY); } catch (err) {}
+    }
+    keyCache.clear();
   }
 
-  function clearPassword() {
-    try {
-      sessionStorage.removeItem(PW_KEY);
-    } catch (err) {
-      // Intentional swallow: Safari private mode may throw on sessionStorage access.
-    }
+  async function encryptFeedback(payload, password, options = {}) {
+    if (!password) throw new BadPasswordError();
+    const salt = options.salt || crypto.getRandomValues(new Uint8Array(16));
+    const iv = options.iv || crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt, 600000);
+    const blob = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key,
+      new TextEncoder().encode(JSON.stringify(payload)));
+    return {v:1, day:payload.day, blob:arrayBufferToBase64(blob),
+      salt:arrayBufferToBase64(salt), iv:arrayBufferToBase64(iv)};
   }
 
   window.KD.crypto = {
+    encryptFeedback,
     MAGIC,
     decryptBuffer,
     fetchJson,
     keyFor,
     isCryptoKey,
+    isRemembered,
     savePassword,
     loadPassword,
     clearPassword,
