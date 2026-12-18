@@ -48,7 +48,7 @@ async function play(user=false){save(seenKey,true);const token=++runId;cancelAni
 if(reduced){finish();return}celebration.classList.add('attacking');await sleep(700);if(token!==runId)return;$('#damage-number').textContent='−'+boss.damage;$('#battle-hp').value=boss.hp_after;$('#reward-title').textContent=boss.defeated?'Boss defeated! · Đã hạ trùm!':'Nice hit! · Đánh hay lắm!';ting();await sleep(650);if(token!==runId)return;
 await new Promise(resolve=>{const start=performance.now();function count(now){if(token!==runId){resolve();return}const f=Math.min(1,(now-start)/950);$('#reward-xp').textContent='+'+Math.round(event.xp.total*f)+' XP';const total=event.xp_before.xp_into_level+event.xp.total*f;$('#reward-progress').value=Math.min(event.xp_before.xp_for_next,total);if(f<1)requestAnimationFrame(count);else resolve()}requestAnimationFrame(count)});if(token!==runId)return;finish();confetti();ting();}
 $('#reward-skip').onclick=()=>{++runId;finish()};$('#reward-play').onclick=()=>{interacted=true;play(true)};document.addEventListener('pointerdown',()=>{interacted=true},{once:true});window.addEventListener('pagehide',()=>{++runId;cancelAnimationFrame(frame);if(audioCtx)audioCtx.close()},{once:true});
-if(read(seenKey)||reduced)finish();else play();
+if(reduced)finish();else play();
 }
 return {pet:()=>pet,topicChange:custom=>{const opt=$('#topic').selectedOptions[0];select(custom?null:missions.find(m=>m.id===opt?.dataset.mission),false)}};
 }
