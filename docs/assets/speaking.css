@@ -25,3 +25,4 @@ body.rec-full #record-panel #prompt,body.rec-full #record-panel label{color:#fff
 body.rec-full #record-panel meter{width:80%}
 body.rec-full #start{display:none}
 body.rec-full #status{position:fixed;z-index:10000;top:18%;left:0;right:0;text-align:center;font-size:56px;font-weight:700;color:#fff;text-shadow:0 2px 12px #000;pointer-events:none}
+body.rec-full #stop{width:92%;max-width:520px}
