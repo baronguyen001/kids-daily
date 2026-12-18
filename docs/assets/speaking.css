@@ -10,3 +10,8 @@
 .island-path:before{left:0;width:100%;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 440'%3E%3Cpath d='M130 0C60 80 260 140 190 220S60 360 130 440' fill='none' stroke='%23aad7d2' stroke-width='5' stroke-dasharray='12 10'/%3E%3C/svg%3E") center top/100% 440px repeat-y}.library-missions button{display:block;width:100%;text-align:left;margin:7px 0;min-height:48px}.library-missions small{display:block;margin-top:4px}
 
 .dl{display:inline-block;margin:.4rem 0;font-weight:600}
+
+/* Nút ghi to, dễ bấm (19/12): Bắt đầu xanh, Dừng đỏ */
+.sp #start,.sp #stop{display:block;width:100%;min-height:68px;margin:10px 0;font-size:24px;font-weight:700;border-radius:18px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.sp #start{background:#2e9d5b;color:#fff}.sp #stop{background:#d64545;color:#fff}.sp #stop[hidden],.sp #start[hidden]{display:none}
+.sp #start:disabled{opacity:.55}
