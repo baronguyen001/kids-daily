@@ -50,6 +50,8 @@ await new Promise(resolve=>{const start=performance.now();function count(now){if
 $('#reward-skip').onclick=()=>{++runId;finish()};$('#reward-play').onclick=()=>{interacted=true;play(true)};document.addEventListener('pointerdown',()=>{interacted=true},{once:true});window.addEventListener('pagehide',()=>{++runId;cancelAnimationFrame(frame);if(audioCtx)audioCtx.close()},{once:true});
 if(reduced)finish();else play();
 }
+const requested=new URLSearchParams(location.search).get('mission');
+const ansMission=missions.find(m=>m.id===requested&&m.island_id==='ans-invention'&&!m.boss);if(ansMission)select(ansMission,false);
 return {pet:()=>pet,topicChange:custom=>{const opt=$('#topic').selectedOptions[0];select(custom?null:missions.find(m=>m.id===opt?.dataset.mission),false)}};
 }
 function init(root){if(root.dataset.ready)return;root.dataset.ready='1';
