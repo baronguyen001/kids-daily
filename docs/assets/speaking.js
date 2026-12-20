@@ -29,6 +29,7 @@ $('input[name=kind][value="topic"]').checked=true;$('#prompt').textContent=m.tit
 if(scroll)root.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mission]');if(!b||b.tagName!=='BUTTON')return;const m=missions.find(m=>m.id===b.dataset.mission);if(m)select(m,true)});
 all('[data-island]').forEach(b=>b.onclick=()=>{const status=state.islands.find(i=>i.id===b.dataset.island);if(!status?.unlocked)return;const box=b.parentElement.querySelector('.island-missions');box.hidden=!box.hidden;if(box.childElementCount)return;box.innerHTML=missions.filter(m=>m.island_id===status.id).map(m=>'<button data-mission="'+e(m.id)+'" '+(m.boss&&!status.boss_unlocked?'disabled':'')+'>'+e(m.emoji||'🏆')+' '+e(m.title_en)+'<small>'+e(m.title_vi)+'</small></button>').join('')});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-pick-island]');if(!b)return;ev.preventDefault();ev.stopPropagation();const id=b.dataset.pickIsland,st=state.islands.find(i=>i.id===id);if(id==='ans-invention'){select({id:'ans-'},true);return}const list=missions.filter(m=>m.island_id===id&&!m.boss);const m=list.find(m=>!(st?.completed||[]).includes(m.id))||list[0];if(m)select(m,true)},true);
 const celebration=$('#celebration');
 if(celebration){
 const event=state.events[data.result_id],boss=event.boss,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
