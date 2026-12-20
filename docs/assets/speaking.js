@@ -11,12 +11,13 @@ function initGame(root){
 const node=$('#sp-game');if(!node)return {pet:()=>null,topicChange:()=>{}};
 const data=JSON.parse(node.textContent),state=data.state,missions=data.missions;
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pet=state.pet||read('sp.pet'),species=null,mission=null;
+let pet=read('sp.pet')||state.pet,species=null,mission=null;
 if(!pet||!['dragon','fox','turtle'].includes(pet.species))pet=null;
 if(pet){pet={species:pet.species,name:String(pet.name||'Buddy').slice(0,20)};save('sp.pet',pet)}
 const outline=m=>{const o=m.outline||{};return '<p>'+e(o.open)+'</p>'+ (o.points||[]).map(p=>'<p><small>'+e(p.idea_vi)+'</small><br>'+e(p.starter)+'</p>').join('')+'<p>'+e(o.close)+'</p>'};
 function showPet(){const box=$('#pet-display');if(box&&pet)box.innerHTML=data.pets[pet.species][state.evolution.key]+'<h2>'+e(pet.name)+'</h2>';}
 showPet();
+document.addEventListener('kd:sync-speaking',()=>{pet=read('sp.pet')||pet;showPet();});
 all('[data-species]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{species=b.dataset.species;all('.egg-choices button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 const choose=$('#pet-choose');if(choose)choose.onclick=()=>{const name=$('#pet-name').value.trim();if(!species||!name||[...name].length>20){$('#pet-error').textContent='Chọn một quả trứng và đặt tên 1–20 ký tự nhé!';return}pet={species,name};save('sp.pet',pet);showPet()};
 function card(m){return '<div class="mission-content"><div class="mission-art">'+e(m.emoji||'🏆')+'</div><h3>'+e(m.title_en)+'</h3><p>'+e(m.title_vi)+' · '+e(m.minutes||5)+' phút</p><p>'+e(m.task_en||'')+'</p><ul>'+(m.questions||[]).map(q=>'<li>'+e(q)+'</li>').join('')+'</ul><details open class="outline"><summary>Dàn ý · My speaking plan</summary>'+outline(m)+'</details><div class="chips">'+(m.keywords||[]).map(k=>'<span>'+e(k)+'</span>').join('')+'</div>'+(m.star_phrases||[]).map(p=>'<p class="star-phrase">⭐ '+e(p)+'</p>').join('')+'<button class="primary" data-mission="'+e(m.id)+'">Làm nhiệm vụ này · Let’s go!</button></div>'}
@@ -67,7 +68,7 @@ if(metric&&chart){const series=JSON.parse(chart.dataset.series);metric.onchange=
 if(!root.dataset.salt)return;
 let upBusy=false,file,source='file',duration=0,stream,rec,timer,recordCtx,recordAnalyser,recordFrame,busy=false,previewURL;
 const status=$('#status'),review=$('#review'),send=$('#send'),pending=$('#pending');
-function sent(){const ids=JSON.parse(pending.dataset.results);pending.replaceChildren();for(const s of read('sp.sent')||[]){if(ids.includes(s.id))continue;const p=document.createElement('p');p.textContent=s.topic+' · '+displayDate(s.created);pending.append(p)}}sent();
+function sent(){const ids=JSON.parse(pending.dataset.results);pending.replaceChildren();for(const s of read('sp.sent')||[]){if(ids.includes(s.id))continue;const p=document.createElement('p');p.textContent=s.topic+' · '+displayDate(s.created);pending.append(p)}}sent();document.addEventListener('kd:sync-speaking',sent);
 const idb=(m,k,v)=>new Promise(res=>{try{const o=indexedDB.open('sp-save',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>res();o.onsuccess=()=>{const db=o.result,st=db.transaction('s',m==='get'||m==='all'?'readonly':'readwrite').objectStore('s');let r;if(m==='put')r=st.put(v,k);else if(m==='get')r=st.get(k);else if(m==='del')r=st.delete(k);else if(m==='all'){const out=[];st.openCursor().onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};return}r.onsuccess=()=>res(r.result);r.onerror=()=>res()}}catch{res()}});
 async function saveClear(){for(const [k] of await idb('all')||[])await idb('del',k)}
 function release(){if(stream)stream.getTracks().forEach(t=>t.stop());clearInterval(timer);cancelAnimationFrame(recordFrame);if(recordCtx){recordCtx.close();recordCtx=null}$('#live').srcObject=null;$('#live').hidden=true}
