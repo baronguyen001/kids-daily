@@ -217,6 +217,11 @@
   }
 
   window.KD.crypto = {
+    async decryptFeedback(payload, password) {
+      const key = await resolveKey(password, base64ToBytes(payload.salt), 600000);
+      const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(payload.iv)},key,base64ToBytes(payload.blob));
+      return JSON.parse(new TextDecoder().decode(plain));
+    },
     encryptFeedback,
     MAGIC,
     decryptBuffer,

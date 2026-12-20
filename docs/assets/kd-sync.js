@@ -1,0 +1,36 @@
+(function(global){
+'use strict';
+const excluded=k=>k==='kd.pw'||k==='kd:last-tab'||k.startsWith('kd.fold.')||/^kd:.*:pending$/.test(k)||k==='sp.pending'||/file|audio|video/i.test(k)||k.startsWith('kd.key.');
+const known=new Set();
+function allowed(k){return !excluded(k)&&(known.has(k)||/^kd:\d{4}-\d\d-\d\d:(?:henry:|ben:|stars:|cv:|diem:|tuan:|ghi_chu$|sao:)/.test(k)||/^ans:\d{4}-\d\d-\d\d:logic$/.test(k)||k==='sp.pet'||k==='sp.sent'||/^sp\.seen\.[\w-]+$/.test(k));}
+function mergeState(local,remote){const out=Object.create(null);for(const source of [local,remote])for(const [k,v] of Object.entries(source||{})){if(allowed(k)&&Array.isArray(v)&&v.length===2&&typeof v[0]==='string'&&Number.isFinite(v[1])&&v[1]>=0&&(!out[k]||v[1]>out[k][1]||(v[1]===out[k][1]&&v[0]>out[k][0])))out[k]=[v[0],v[1]];}return out;}
+if(typeof module!=='undefined')module.exports={mergeState,allowed};
+if(!global.document)return;
+let state={},busy=false,timer,applying=false,started=false;
+const storage=global.localStorage, native=Storage.prototype.setItem;
+function persist(){native.call(storage,'kd.sync.state',JSON.stringify(state));}
+function capture(){for(let i=0;i<storage.length;i++){const k=storage.key(i);if(allowed(k)){const v=storage.getItem(k);if(!state[k]||state[k][0]!==v)state[k]=[v,state[k]?Math.max(Date.now(),state[k][1]+1):0];}}persist();}
+function schedule(){clearTimeout(timer);timer=setTimeout(sync,2000);}
+Storage.prototype.setItem=function(k,v){native.call(this,k,v);if(this===storage&&!applying&&allowed(String(k))){if(!state[k]||state[k][0]!==String(v)){state[k]=[String(v),Math.max(Date.now(),(state[k]?.[1]||0)+1)];persist();schedule();}}};
+function status(text){let el=document.getElementById('kd-sync-status');if(!el){el=document.createElement('small');el.id='kd-sync-status';el.setAttribute('role','status');el.style.display='block';document.body.append(el);}el.textContent=text;}
+function apply(){applying=true;try{for(const [k,[v]] of Object.entries(state))native.call(storage,k,v);persist();document.querySelectorAll('input[data-key]').forEach(el=>el.checked=storage.getItem(el.dataset.key)==='1');document.querySelectorAll('[data-store]').forEach(el=>{if(el!==document.activeElement)el.value=storage.getItem(el.dataset.store)||'';});document.dispatchEvent(new Event('kd:sync-ui'));document.dispatchEvent(new Event('kd:sync-speaking'));}finally{applying=false;}}
+async function sync(){
+const url=document.querySelector('[data-send][data-url],#sp-root[data-url]')?.dataset.url;
+if(!url||busy||!global.KD?.crypto)return;
+const pw=await KD.crypto.loadPassword();if(!pw)return;
+busy=true;
+const post=async p=>{const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({v:3,...p}),signal:ctl.signal});if(!r.ok)throw Error();return await r.json();}finally{clearTimeout(t);}};
+try{capture();for(let attempt=0;attempt<3;attempt++){
+const remote=await post({a:'state_get'});if(!remote.ok)throw Error();
+const decoded=remote.blob?await KD.crypto.decryptFeedback(JSON.parse(atob(remote.blob)),pw):{};
+state=mergeState(state,decoded);apply();
+const snapshot=JSON.stringify(state), encrypted=await KD.crypto.encryptFeedback(state,pw);
+const blob=btoa(JSON.stringify(encrypted));if(blob.length>512*1024)throw Error();
+const result=await post({a:'state_put',rev:remote.rev,blob});
+if(result.ok){status('Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));if(JSON.stringify(state)!==snapshot)schedule();return;}
+if(!result.conflict)throw Error();
+}throw Error();}catch{status('Chưa đồng bộ, sẽ thử lại');}finally{busy=false;}}
+function scan(){document.querySelectorAll('[data-key],[data-store]').forEach(el=>known.add(el.dataset.key||el.dataset.store));if(!started&&document.querySelector('[data-send][data-url],#sp-root[data-url]')){started=true;try{state=mergeState(JSON.parse(storage.getItem('kd.sync.state')||'{}'),{});}catch{}capture();schedule();}}
+new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
+global.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});global.addEventListener('storage',e=>{if(e.key==='kd.sync.state'){try{state=mergeState(state,JSON.parse(e.newValue));apply();schedule();}catch{}}});
+})(typeof window==='undefined'?globalThis:window);
