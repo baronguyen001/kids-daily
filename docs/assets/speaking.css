@@ -36,6 +36,7 @@ body.rec-full #record-panel #timer{grid-area:timer;font-size:34px;line-height:1.
 body.rec-full #record-panel meter{grid-area:meter}
 body.rec-full #record-panel>p:last-child{grid-area:ctl;display:flex;justify-content:center}
 body.rec-full #record-panel #stop{pointer-events:auto;touch-action:manipulation;min-height:64px;font-size:24px}
+body.rec-full #record-panel #status{width:auto;max-width:none;margin:0}
 @media (orientation:landscape){
   body.rec-full #record-panel{grid-template-columns:minmax(0,1fr) minmax(220px,28%);grid-template-rows:auto 1fr auto auto 1fr;
     grid-template-areas:"live prompt" "live ." "live timer" "live meter" "live ctl";column-gap:16px}
