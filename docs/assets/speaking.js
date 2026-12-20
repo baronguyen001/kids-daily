@@ -21,10 +21,10 @@ showPet();
 document.addEventListener('kd:sync-speaking',()=>{pet=read('sp.pet')||pet;showPet();});
 all('[data-species]').filter(b=>b.tagName==='BUTTON').forEach(b=>b.onclick=()=>{species=b.dataset.species;all('.egg-choices button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 const choose=$('#pet-choose');if(choose)choose.onclick=()=>{const name=$('#pet-name').value.trim();if(!species||!name||[...name].length>20){$('#pet-error').textContent='Chọn một quả trứng và đặt tên 1–20 ký tự nhé!';return}pet={species,name};save('sp.pet',pet);showPet()};
-function card(m){return '<div class="mission-content"><div class="mission-art">'+e(m.emoji||'🏆')+'</div><h3>'+e(m.title_en)+'</h3><p>'+e(m.title_vi)+' · '+e(m.minutes||5)+' phút</p><p>'+e(m.task_en||'')+'</p><ul>'+(m.questions||[]).map(q=>'<li>'+e(q)+'</li>').join('')+'</ul><details open class="outline"><summary>Dàn ý · My speaking plan</summary>'+outline(m)+'</details><div class="chips">'+(m.keywords||[]).map(k=>'<span>'+e(k)+'</span>').join('')+'</div>'+(m.star_phrases||[]).map(p=>'<p class="star-phrase">⭐ '+e(p)+'</p>').join('')+'<button class="primary" data-mission="'+e(m.id)+'">Làm nhiệm vụ này · Let’s go!</button></div>'}
-function select(m,scroll){mission=m;root.dataset.missionId=m?.id||'';if(!m)return;
+function card(m){return '<div class="mission-content"><div class="mission-art">'+e(m.emoji||'🏆')+'</div><h3>'+e(m.title_en)+'</h3><p>'+e(m.title_vi)+' · '+e(m.minutes||5)+' phút</p><p>'+e(m.task_en||'')+'</p><ul>'+(m.questions||[]).slice(0,5).map(q=>'<li>'+e(q)+'</li>').join('')+'</ul><details class="outline"><summary>Dàn ý · My speaking plan</summary>'+outline(m)+'</details><div class="chips">'+(m.keywords||[]).slice(0,6).map(k=>'<span>'+e(k)+'</span>').join('')+'</div>'+(m.star_phrases||[]).map(p=>'<p class="star-phrase">⭐ '+e(p)+'</p>').join('')+'<button class="primary" data-mission="'+e(m.id)+'">Làm nhiệm vụ này · Let’s go!</button></div>'}
+function select(m,scroll){if(m&&/^(ans|nshn)-/.test(m.id)){document.querySelector('[data-speaking-tab=interview]')?.click();$('#pv-school').value=m.id.startsWith('nshn-')?'nshn':'ans';$('#pv-school').dispatchEvent(new Event('change'));return;}if(scroll)document.querySelector('[data-speaking-tab=topic]')?.click();mission=m;root.dataset.missionId=m?.id||'';if(!m)return;
 $('#mission-card').innerHTML=card(m);const opt=all('#topic option').find(o=>o.dataset.mission===m.id);$('#topic').value=opt?opt.value:'';$('#custom-topic').value=opt?'':m.title_en;
-$('input[name=kind][value="'+(m.boss?'presentation':'topic')+'"]').checked=true;$('#prompt').textContent=m.title_en;
+$('input[name=kind][value="topic"]').checked=true;$('#prompt').textContent=m.title_en;document.dispatchEvent(new Event('sp:mission-selected'));
 
 if(scroll)root.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mission]');if(!b||b.tagName!=='BUTTON')return;const m=missions.find(m=>m.id===b.dataset.mission);if(m)select(m,true)});
@@ -51,7 +51,7 @@ $('#reward-skip').onclick=()=>{++runId;finish()};$('#reward-play').onclick=()=>{
 if(reduced)finish();else play();
 }
 const requested=new URLSearchParams(location.search).get('mission');
-const ansMission=missions.find(m=>m.id===requested&&m.island_id==='ans-invention'&&!m.boss);if(ansMission)select(ansMission,false);
+const ansMission=missions.find(m=>m.id===requested&&m.island_id==='ans-invention'&&!m.boss);const initial=missions.find(m=>m.id===requested&&!/^(ans|nshn)-/.test(m.id))||state.daily_mission;if(initial&&$('#mission-card'))select(initial,false);
 return {pet:()=>pet,topicChange:custom=>{const opt=$('#topic').selectedOptions[0];select(custom?null:missions.find(m=>m.id===opt?.dataset.mission),false)}};
 }
 function init(root){if(root.dataset.ready)return;root.dataset.ready='1';
@@ -75,11 +75,11 @@ const status=$('#status'),review=$('#review'),send=$('#send'),pending=$('#pendin
  async function permissionStatus(){if(!navigator.permissions?.query)return;let needsHelp=false;for(const name of ['camera','microphone'])try{const p=await navigator.permissions.query({name});needsHelp=needsHelp||p.state!=='granted';p.onchange=permissionStatus;}catch{}permissionHint.hidden=!needsHelp;}
  permissionStatus();
 
-function sent(){const ids=JSON.parse(pending.dataset.results);pending.replaceChildren();for(const s of read('sp.sent')||[]){if(ids.includes(s.id))continue;const p=document.createElement('p');p.textContent=s.topic+' · '+displayDate(s.created);pending.append(p)}}sent();document.addEventListener('kd:sync-speaking',sent);
+function sent(){const ids=JSON.parse(pending.dataset.results);pending.replaceChildren();for(const s of read('sp.sent')||[]){if(ids.includes(s.id))continue;const p=document.createElement('p');p.textContent=s.topic+' · '+displayDate(s.created);pending.append(p)}pending.parentElement.hidden=!pending.childElementCount}sent();document.addEventListener('kd:sync-speaking',sent);
 const idb=(m,k,v)=>new Promise(res=>{try{const o=indexedDB.open('sp-save',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>res();o.onsuccess=()=>{const db=o.result,st=db.transaction('s',m==='get'||m==='all'?'readonly':'readwrite').objectStore('s');let r;if(m==='put')r=st.put(v,k);else if(m==='get')r=st.get(k);else if(m==='del')r=st.delete(k);else if(m==='all'){const out=[];st.openCursor().onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};return}r.onsuccess=()=>res(r.result);r.onerror=()=>res()}}catch{res()}});
 async function acceptInterview(detail){interviewMeta=detail.meta;await saveClear();await idb('put','pvmeta',interviewMeta);await idb('put','last',detail.file);await choose(detail.file,'record',detail.duration);status.textContent='Đã ghi xong buổi phỏng vấn. Xem lại rồi bấm "Gửi chấm".';document.dispatchEvent(new CustomEvent('pv:recorded',{detail}));}
  async function saveClear(){for(const [k] of await idb('all')||[])await idb('del',k)}
-window.SpeakingSession={isBusy:()=>busy,setBusy:value=>{busy=value;},store:idb,clear:saveClear,accept:acceptInterview,hasPending:()=>!!file,askDiscard:next=>{const box=document.createElement('div');box.id='pv-pending';box.innerHTML='<p>Còn bản ghi chưa gửi</p><button>Gửi chấm trước</button><button>Xoá và bắt đầu</button>';document.querySelector('#pv-home').append(box);box.children[1].onclick=()=>{box.remove();send.scrollIntoView();};box.children[2].onclick=async()=>{await discard();box.remove();next();};}};
+window.SpeakingSession={isBusy:()=>busy,setBusy:value=>{busy=value;},store:idb,clear:saveClear,accept:acceptInterview,hasPending:()=>!!file,askDiscard:next=>{const box=document.createElement('div');box.id='pv-pending';box.innerHTML='<p>Còn bản ghi chưa gửi</p><button>Gửi chấm trước</button><button>Xoá và bắt đầu</button>';document.querySelector('#pv-home').append(box);box.children[1].onclick=()=>{box.remove();document.querySelector('[data-speaking-tab=topic]')?.click();send.scrollIntoView();};box.children[2].onclick=async()=>{await discard();box.remove();next();};}};
 // Giữ luồng micro/camera giữa các lần quay để Safari không hỏi quyền lại; tắt sau 5 phút rảnh hoặc khi rời trang.
 let idleStop;const stopStream=()=>{clearTimeout(idleStop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
 const liveOK=(s,v)=>!!s&&s.getTracks().length>0&&s.getTracks().every(t=>t.readyState==='live')&&(s.getVideoTracks().length>0)===v;
@@ -92,24 +92,31 @@ all('[data-tab]').forEach(b=>b.onclick=()=>{if(busy||rec&&rec.state==='recording
 const formatTime=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60|0).padStart(2,'0');
 const DEFAULT_GOAL_SECONDS=120, QUIET_RMS_THRESHOLD=0.025, QUIET_SECONDS=5;
 const topics=JSON.parse($('#sp-topics')?.textContent||'[]'),missions=JSON.parse($('#sp-game')?.textContent||'{}').missions||[];
-let goalSeconds=DEFAULT_GOAL_SECONDS,hintOn=String(read('sp.hint')??'1')!=='0';
+let goalSeconds=DEFAULT_GOAL_SECONDS,hintOn=String(read('sp.hint')??'0')!=='0';
 // Chủ đề gõ tay ("Family", "gia đình") khớp với danh sách chủ đề để có gợi ý (20/12).
 const normTopic=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(my|a|an|the) /,'');
 const matchTopic=text=>{const n=normTopic(text);if(n.length<3)return null;return topics.find(t=>normTopic(t.en)===n||normTopic(t.vi)===n)||topics.find(t=>normTopic(t.en).split(' ').includes(n))||null};
+const heading=document.createElement('div');heading.className='topic-heading';$('#prompt').before(heading);heading.append($('#prompt'));
+const clearTopic=document.createElement('button');clearTopic.id='topic-clear';clearTopic.type='button';clearTopic.textContent='✕ Đổi';heading.append(clearTopic);
+const scrollToRecorder=()=>root.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+clearTopic.onclick=()=>{gameUI.topicChange(true);$('#topic').value='';$('#custom-topic').value='';$('input[name=kind][value="free"]').checked=true;updatePrompt();scrollToRecorder()};
+$('#topic').parentElement.hidden=false;
 function updatePrompt(){
 const custom=$('#custom-topic').value.trim(),topic=topics.find(t=>t.en===$('#topic').value),mission=missions.find(m=>m.id===root.dataset.missionId),item=mission||(custom?matchTopic(custom):topic);
-const prompt=$('#prompt');prompt.textContent=mission?.title_en||custom||$('#topic').value||'Con muốn kể điều gì hôm nay?';
-if(item){const vi=document.createElement('small');vi.textContent=item.title_vi||item.vi||'';prompt.append(vi)}
+const title=mission?.title_en||custom||$('#topic').value,vi=item?.title_vi||item?.vi||'';
+const prompt=$('#prompt');prompt.textContent=title?'Chủ đề: '+title+(vi?' · '+vi:''):'Con muốn kể điều gì hôm nay?';clearTopic.hidden=!title;
 goalSeconds=Number(mission?.minutes)>0?Number(mission.minutes)*60:DEFAULT_GOAL_SECONDS;
 const box=$('#hint-box');box.replaceChildren();
 const line=(text,cls)=>{const p=document.createElement('p');p.textContent=text;if(cls)p.className=cls;box.append(p)};
-if(item?.outline){const o=item.outline;line(o.open);for(const p of o.points||[]){line(p.idea_vi,'idea');line(p.starter)}line(o.close);for(const q of (item.questions||[]).slice(0,4))line(q,'q')}
-else line('Chưa có gợi ý cho chủ đề tự gõ');
-box.hidden=!hintOn||!item?.outline;$('#hint-toggle').setAttribute('aria-pressed',String(hintOn));$('#hint-toggle').textContent='💡 Gợi ý '+(hintOn?'BẬT':'TẮT');
+line('💡 Dàn ý','outline-title');
+const o=item?.outline||{open:'Hello! Today I want to talk about '+(title||'my day')+'.',points:[{idea_vi:'Ý 1: Con giới thiệu điều muốn kể.',starter:'First, …'},{idea_vi:'Ý 2: Con kể thêm một chi tiết.',starter:'Then, …'},{idea_vi:'Ý 3: Con nói cảm xúc hoặc lý do.',starter:'I like it because …'}],close:'That is my story. Thank you for listening!'};
+line(o.open);for(const p of o.points||[]){line(p.idea_vi,'idea');line(p.starter)}line(o.close);
+box.hidden=!hintOn;$('#hint-toggle').setAttribute('aria-pressed',String(hintOn));$('#hint-toggle').textContent='💡 '+(hintOn?'BẬT':'TẮT');
 }
+document.addEventListener('sp:mission-selected',updatePrompt);
 $('#hint-toggle').onclick=()=>{hintOn=!hintOn;save('sp.hint',hintOn?'1':'0');updatePrompt()};
-document.addEventListener('kd:sync-speaking',()=>{hintOn=String(read('sp.hint')??'1')!=='0';updatePrompt()});
-$('#topic').onchange=$('#custom-topic').oninput=ev=>{gameUI.topicChange(ev.target.id==='custom-topic');updatePrompt()};
+document.addEventListener('kd:sync-speaking',()=>{hintOn=String(read('sp.hint')??'0')!=='0';updatePrompt()});
+$('#topic').onchange=$('#custom-topic').oninput=ev=>{const custom=ev.target.id==='custom-topic';if(!custom)$('#custom-topic').value='';else $('#topic').value='';gameUI.topicChange(custom);$('input[name=kind][value="'+(ev.target.value.trim()?'topic':'free')+'"]').checked=true;updatePrompt();if(!custom)scrollToRecorder()};
 updatePrompt();
 async function choose(f,src,measured=0){if(src!=='record')interviewMeta=null;if(!f)return;if(f.size>500*1024**2){report(Error('Tệp vượt quá 500 MB.'));return}file=f;source=src;duration=measured;if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(f);review.src=previewURL;review.hidden=false;send.disabled=false;$('#again').hidden=src!=='record';(()=>{let a=$('#dl');if(!a){a=document.createElement('a');a.id='dl';a.className='dl';$('#file-info').after(a)}a.href=previewURL;a.download=f.name;a.textContent='⬇ Tải video về máy (giữ bản sao trước khi gửi)';a.hidden=false})();let probing=false;
 const info=()=>{if(file!==f)return;if(!measured&&Number.isFinite(review.duration)&&review.duration>0)duration=review.duration;$('#file-info').textContent=`${f.name} · ${(f.size/1048576).toFixed(1)} MB · ${duration>0?Math.round(duration):'?'} giây · tải khoảng ${Math.ceil(f.size/2097152)} giây`;if(duration>480)status.textContent='Chỉ chấm 8 phút đầu';if(probing&&duration>0){probing=false;review.currentTime=0}};
@@ -132,5 +139,20 @@ function localISO(){const d=new Date(),offset=-d.getTimezoneOffset(),pad=n=>Stri
 function newId(){const d=new Date(),pad=n=>String(n).padStart(2,'0');let suffix='';const a=crypto.getRandomValues(new Uint8Array(6));for(const v of a)suffix+='abcdefghijklmnopqrstuvwxyz0123456789'[v%36];return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'-'+suffix}
 send.onclick=async()=>{if(!file||busy)return;busy=true;send.disabled=true;$('#file').disabled=true;upBusy=true;try{if(!root.dataset.url)throw Error('Chưa cấu hình địa chỉ nhận bài.');await key(root.dataset.salt);await holdWake();status.textContent='Đang tải 0%. Đừng khoá màn hình, đừng thoát Safari.';const CH=2*1024**2,n=Math.ceil(file.size/CH);if(!n)throw Error('Tệp rỗng');let p=read('sp.pending'),have=[];if(p&&p.name===file.name&&p.size===file.size&&p.lastModified===file.lastModified&&p.n===n){have=(await post({v:2,a:'have',id:p.id})).have||[]}else{p={id:newId(),name:file.name,size:file.size,lastModified:file.lastModified,n};save('sp.pending',p)}const start=performance.now();let bytes=0,transferred=0;const show=()=>{$('#progress').value=bytes/file.size*100;status.textContent=`${Math.round(bytes/file.size*100)}% · ${(bytes/1048576).toFixed(1)} MB · ${(transferred/1048576/Math.max(.1,(performance.now()-start)/1000)).toFixed(2)} MB/s. Đừng khoá màn hình, đừng thoát Safari.`},todo=[];for(let i=0;i<n;i++){if(have.includes(i))bytes+=Math.min(CH,file.size-i*CH);else todo.push(i)}show();let q=0;const work=async()=>{while(q<todo.length){const i=todo[q++],chunk=file.slice(i*CH,(i+1)*CH),data=await pack(await chunk.arrayBuffer(),root.dataset.salt);await post({v:2,a:'chunk',id:p.id,i,n,data});transferred+=chunk.size;bytes+=chunk.size;show()}};await Promise.all([work(),work(),work()]);const meta={pet:gameUI.pet(),mission_id:root.dataset.missionId||undefined,topic:$('#custom-topic').value.trim()||$('#topic').value||'Tự do',kind:$('input[name=kind]:checked').value,filename:file.name,mime:file.type,size:file.size,source,created:localISO(),duration_s:duration,...(interviewMeta||{})};await post({v:2,a:'done',id:p.id,n,meta:await pack(new TextEncoder().encode(JSON.stringify(meta)),root.dataset.salt)});save('sp.pending',null);saveClear();save('sp.sent',[...(read('sp.sent')||[]),{id:p.id,topic:meta.topic,created:meta.created}]);sent();status.textContent='Đã gửi ✔ Kết quả có sau khoảng 5–8 phút, bố sẽ nhận tin Telegram.'}catch(e){report(e)}finally{upBusy=false;busy=false;send.disabled=false;$('#file').disabled=false;if(wakeLock){try{await wakeLock.release()}catch{}wakeLock=null}}};
 }
-const scan=()=>{const r=$('#sp-root');if(r)init(r)};new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
+function initCompact(){
+const main=document.querySelector('.sp-compact');if(!main||main.dataset.compactReady)return;main.dataset.compactReady='1';
+const params=new URLSearchParams(location.search),mission=params.get('mission')||'';
+const school=/^nshn-/.test(mission)?'nshn':/^ans-/.test(mission)?'ans':params.get('school')||main.dataset.scheduledSchool;
+if(['ans','nshn'].includes(school))$('#pv-school').value=school;
+const show=(tab,force=false)=>{if(!force&&window.SpeakingSession?.isBusy())return;$('#record-panel').hidden=false;all('[data-speaking-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.speakingTab===tab)));$('#topic-work').hidden=tab!=='topic';$('#interview-work').hidden=tab!=='interview';try{if(!params.size)localStorage.setItem('sp.lastTab',tab)}catch{}};
+let saved;try{saved=localStorage.getItem('sp.lastTab')}catch{}
+show(params.get('mode')==='interview'||/^(ans|nshn)-/.test(mission)||(!params.size&&main.dataset.scheduledSchool)?'interview':!params.size&&saved==='interview'?'interview':'topic');
+all('[data-speaking-tab]').forEach(b=>b.onclick=()=>show(b.dataset.speakingTab));
+all('[data-segment]').forEach(b=>b.onclick=()=>{const select=$('#'+b.dataset.segment);select.value=b.dataset.value;select.dispatchEvent(new Event('change'));sync()});
+function sync(){all('[data-segment]').forEach(b=>b.setAttribute('aria-pressed',String($('#'+b.dataset.segment).value===b.dataset.value)))}
+all('#pv-school,#pv-lang').forEach(s=>s.addEventListener('change',sync));sync();
+$('#open-map').onclick=()=>{$('#speaking-more').open=true;};
+document.addEventListener('pv:recorded',()=>{show('topic',true);$('#record-panel').hidden=true;$('#review').scrollIntoView({block:'center'})});
+}
+const scan=()=>{initCompact();const r=$('#sp-root');if(r)init(r)};new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
 })();
