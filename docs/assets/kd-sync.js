@@ -2,7 +2,7 @@
 'use strict';
 const excluded=k=>k==='kd.pw'||k==='kd:last-tab'||k.startsWith('kd.fold.')||/^kd:.*:pending$/.test(k)||k==='sp.pending'||/file|audio|video/i.test(k)||k.startsWith('kd.key.');
 const known=new Set();
-function allowed(k){return !excluded(k)&&(known.has(k)||/^kd:\d{4}-\d\d-\d\d:(?:henry:|ben:|stars:|cv:|diem:|tuan:|ghi_chu$|sao:)/.test(k)||/^ans:\d{4}-\d\d-\d\d:logic$/.test(k)||k==='sp.pet'||k==='sp.sent'||/^sp\.seen\.[\w-]+$/.test(k));}
+function allowed(k){return !excluded(k)&&(known.has(k)||/^kd:\d{4}-\d\d-\d\d:(?:henry:|ben:|stars:|cv:|diem:|tuan:|ghi_chu$|sao:)/.test(k)||/^ans:\d{4}-\d\d-\d\d:logic$/.test(k)||k==='sp.hint'||k==='sp.pet'||k==='sp.sent'||/^sp\.seen\.[\w-]+$/.test(k));}
 function mergeState(local,remote){const out=Object.create(null);for(const source of [local,remote])for(const [k,v] of Object.entries(source||{})){if(allowed(k)&&Array.isArray(v)&&v.length===2&&typeof v[0]==='string'&&Number.isFinite(v[1])&&v[1]>=0&&(!out[k]||v[1]>out[k][1]||(v[1]===out[k][1]&&v[0]>out[k][0])))out[k]=[v[0],v[1]];}return out;}
 if(typeof module!=='undefined')module.exports={mergeState,allowed};
 if(!global.document)return;
