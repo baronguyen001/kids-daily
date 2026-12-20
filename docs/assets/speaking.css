@@ -20,6 +20,29 @@
 body.rec-full{overflow:hidden}
 body.rec-full #record-panel{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;margin:0;overflow:hidden}
 body.rec-full #record-panel #live{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#000}
+
+/* 20/12: iPad ngang mất nút Dừng (khung tràn màn hình) và chạm nhầm bị zoom/bôi chọn.
+   Khung quay chia lưới cố định theo chiều cao màn hình thật; chỉ nút Dừng nhận chạm. */
+body.rec-full #record-panel{top:0;left:0;width:100vw;height:100vh;height:100dvh;box-sizing:border-box;
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto auto;
+  grid-template-areas:"prompt" "live" "timer" "meter" "ctl";justify-items:center;align-items:center;
+  padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:auto}
+body.rec-full #record-panel *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+body.rec-full #record-panel>label,body.rec-full #record-panel>#perm-hint{display:none}
+body.rec-full #record-panel #prompt{grid-area:prompt;margin:0;font-size:18px;text-align:center}
+body.rec-full #record-panel #live{grid-area:live;width:100%;height:100%;max-height:none;min-height:0}
+body.rec-full #record-panel #timer{grid-area:timer;font-size:34px;line-height:1.1}
+body.rec-full #record-panel meter{grid-area:meter}
+body.rec-full #record-panel>p:last-child{grid-area:ctl;display:flex;justify-content:center}
+body.rec-full #record-panel #stop{pointer-events:auto;touch-action:manipulation;min-height:64px;font-size:24px}
+@media (orientation:landscape){
+  body.rec-full #record-panel{grid-template-columns:minmax(0,1fr) minmax(220px,28%);grid-template-rows:auto 1fr auto auto 1fr;
+    grid-template-areas:"live prompt" "live ." "live timer" "live meter" "live ctl";column-gap:16px}
+  body.rec-full #record-panel #live{align-self:stretch}
+  body.rec-full #record-panel #stop{width:100%}
+  body.rec-full #record-panel meter{width:100%}
+}
 body.rec-full #record-panel #timer{color:#fff;font-size:40px}
 body.rec-full #record-panel #prompt,body.rec-full #record-panel label{color:#fff}
 body.rec-full #record-panel meter{width:80%}
