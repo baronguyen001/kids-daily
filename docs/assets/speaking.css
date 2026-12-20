@@ -98,3 +98,7 @@ body.rec-full #record-panel #hint-toggle{flex:0 1 40%}
 .topic-heading{display:flex;align-items:center;gap:12px;justify-content:space-between}.topic-heading #prompt{margin:12px 0;flex:1;min-width:0}.topic-heading #topic-clear{flex-shrink:0;min-height:44px}.outline-title{font-weight:700}#hint-box .idea{font-weight:600}
 .sp-compact .mission-content>.primary{display:block}
 body.rec-full #record-panel .topic-heading{grid-area:prompt;width:100%;justify-content:center}body.rec-full .topic-heading #topic-clear{display:none}
+
+@media(max-width:700px){.sp table.stack,.sp table.stack tbody,.sp table.stack tr,.sp table.stack td{display:block;width:100%;box-sizing:border-box}.sp table.stack tr:first-child{display:none}.sp table.stack tr{border:1px solid #dce5ee;border-radius:14px;padding:6px 12px;margin:12px 0}.sp table.stack td{border:0;padding:8px 0;overflow-wrap:anywhere}.sp table.stack td+td{border-top:1px dashed #dce5ee}.sp table.stack td::before{content:attr(data-label);display:block;font-size:12px;font-weight:800;color:#537b83;margin-bottom:2px}.sp table.stack .pv-result-picture{max-width:100%!important;height:auto}.sp .table-scroll{overflow-x:visible}}
+@media(max-width:700px){.sp .table-scroll table:not(.stack){font-size:12px}.sp .table-scroll table:not(.stack) th,.sp .table-scroll table:not(.stack) td{padding:6px 3px}}
+@media(max-width:700px){.sp table.stack .pv-model{font-size:15px;line-height:1.5}.sp table.stack td>.pv-clip{display:block;margin-top:8px}.sp table.stack td::before{font-family:inherit}}
