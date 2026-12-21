@@ -134,7 +134,7 @@ function sent(){const ids=JSON.parse(pending.dataset.results),seen=new Set();pen
 sent();document.addEventListener('kd:sync-speaking',sent);
 let pollingStatus=false;
 async function refreshStatuses(){if(pollingStatus||upBusy||!root.dataset.url||document.hidden)return;pollingStatus=true;try{const ids=JSON.parse(pending.dataset.results),rows=(read('sp.sent')||[]).filter(s=>!ids.includes(s.id)).slice(-20);for(const item of rows){try{const v=await post({v:2,a:'status',id:item.id},1);if(v.status&&v.status!=='unknown')remoteStatus[item.id]=v}catch{}}sent()}finally{pollingStatus=false}}
-setInterval(refreshStatuses,30000);
+setInterval(refreshStatuses,30000);setTimeout(refreshStatuses,1500);
 const idb=(m,k,v)=>new Promise(res=>{try{const o=indexedDB.open('sp-save',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onerror=()=>res();o.onsuccess=()=>{const db=o.result,st=db.transaction('s',m==='get'||m==='all'?'readonly':'readwrite').objectStore('s');let r;if(m==='put')r=st.put(v,k);else if(m==='get')r=st.get(k);else if(m==='del')r=st.delete(k);else if(m==='all'){const out=[];st.openCursor().onsuccess=e=>{const c=e.target.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};return}r.onsuccess=()=>res(r.result);r.onerror=()=>res()}}catch{res()}});
 async function acceptInterview(detail){interviewMeta=detail.meta;await saveClear();await idb('put','pvmeta',interviewMeta);await idb('put','last',detail.file);await choose(detail.file,'record',detail.duration);status.textContent='Đã ghi xong buổi phỏng vấn. Xem lại rồi bấm "Gửi chấm".';document.dispatchEvent(new CustomEvent('pv:recorded',{detail}));}
  async function saveClear(){for(const [k] of await idb('all')||[])await idb('del',k)}
