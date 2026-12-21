@@ -154,3 +154,6 @@ body.rec-full #record-panel .topic-heading{grid-area:prompt;width:100%;justify-c
 #wallet-ledger table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.9rem}#wallet-ledger th,#wallet-ledger td{padding:8px 3px;text-align:left;border-bottom:1px solid #ddd;overflow-wrap:anywhere}#wallet-ledger button{min-width:44px;min-height:44px;padding:6px}#wallet-ledger th:first-child{width:24%}#wallet-ledger th:last-child{width:15%}
 #contest-work #prompt,#contest-work #hint-box,#contest-work #hint-toggle,#contest-work .record-settings{display:none}
 .spin-view{max-height:90vh;overflow:auto}.spin-locked .spin-image{display:flex;align-items:flex-end}.spin-locked .spin-image img:first-child{width:65%;max-height:52vh}.spin-locked .spin-image img:last-child{width:35%;max-height:30vh}.spin-lock{line-height:1.5}
+.contest-cards article{position:relative;padding-left:64px;min-height:64px}
+.contest-icon{position:absolute;left:0;top:2px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:#e8f1ff}
+.contest-icon-eov{background:#e0f5ec}.contest-icon-ioe{background:#e8f1ff}.contest-icon-toefl{background:#fff1da}
