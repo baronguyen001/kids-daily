@@ -211,7 +211,7 @@ f.onsubmit=e=>{e.preventDefault();if(['withdraw','deduct'].includes(f.elements.t
 let active=false,running=false,question=null,recordedTopic=null;
 const $=s=>document.querySelector(s);
 const bank=()=>JSON.parse($('#contest-questions').textContent);
-function prompt(){if(!active||running)return;$('#contest-clock').textContent='N?i 2:00 ? Tr? l?i 1:00';$('#contest-question').textContent='';}
+function prompt(){if(!active||running)return;$('#contest-clock').textContent='Nói 2:00 · Trả lời 1:00';$('#contest-question').textContent='';}
 document.addEventListener('sp:tab',e=>{active=e.detail==='contest';if(active)prompt()});
 document.addEventListener('change',e=>{if(e.target.id==='contest-topic')prompt()});
 const format=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
