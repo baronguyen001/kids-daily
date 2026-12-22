@@ -2,7 +2,7 @@
 'use strict';
 const excluded=k=>k==='kd.pw'||k==='kd:last-tab'||k.startsWith('kd.fold.')||/^kd:.*:pending$/.test(k)||k==='sp.pending'||/file|audio|video/i.test(k)||k.startsWith('kd.key.');
 const known=new Set();
-function allowed(k){return !excluded(k)&&(known.has(k)||/^kd:\d{4}-\d\d-\d\d:(?:henry:|ben:|stars:|cv:|diem:|tuan:|ghi_chu$|sao:)/.test(k)||/^ans:\d{4}-\d\d-\d\d:logic$/.test(k)||k==='pv.asked'||k==='sp.practice'||k==='sp.cards'||k==='sp.hint'||k==='sp.pet'||k==='sp.team'||k==='sp.sent'||/^sp\.seen\.[\w-]+$/.test(k));}
+function allowed(k){return !excluded(k)&&(known.has(k)||/^gt:(?:lim|add|used):(?:tung|bach):\d{4}-\d\d-\d\d(?::\w+)?$/.test(k)||/^gt:s:(?:tung|bach):[\w-]{11}$/.test(k)||/^kd:\d{4}-\d\d-\d\d:(?:henry:|ben:|stars:|cv:|diem:|tuan:|ghi_chu$|sao:)/.test(k)||/^ans:\d{4}-\d\d-\d\d:logic$/.test(k)||k==='pv.asked'||k==='sp.practice'||k==='sp.cards'||k==='sp.hint'||k==='sp.pet'||k==='sp.team'||k==='sp.sent'||/^sp\.seen\.[\w-]+$/.test(k));}
 function mergeState(local,remote){const out=Object.create(null);for(const source of [local,remote])for(const [k,v] of Object.entries(source||{})){if(allowed(k)&&Array.isArray(v)&&v.length===2&&typeof v[0]==='string'&&Number.isFinite(v[1])&&v[1]>=0&&(!out[k]||v[1]>out[k][1]||(v[1]===out[k][1]&&v[0]>out[k][0])))out[k]=[v[0],v[1]];}if(local?.['pv.asked']&&remote?.['pv.asked']){try{const entries=[local['pv.asked'],remote['pv.asked']].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));const ids=entries.flatMap(x=>JSON.parse(x[0]));if(ids.every(x=>typeof x==='string'))out['pv.asked']=[JSON.stringify([...new Set(ids.reverse())].reverse().slice(-600)),Math.max(...entries.map(x=>x[1]))];}catch{}}return out;}
 if(typeof module!=='undefined')module.exports={mergeState,allowed};
 if(!global.document)return;
@@ -27,9 +27,10 @@ state=mergeState(state,decoded);apply();
 const snapshot=JSON.stringify(state), encrypted=await KD.crypto.encryptFeedback(state,pw);
 const blob=btoa(JSON.stringify(encrypted));if(blob.length>512*1024)throw Error();
 const result=await post({a:'state_put',rev:remote.rev,blob});
-if(result.ok){status('Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));if(JSON.stringify(state)!==snapshot)schedule();return;}
+if(result.ok){status('Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}));if(JSON.stringify(state)!==snapshot)schedule();return true;}
 if(!result.conflict)throw Error();
-}throw Error();}catch{status('Chưa đồng bộ, sẽ thử lại');}finally{busy=false;}}
+}throw Error();}catch{status('Chưa đồng bộ, sẽ thử lại');return false;}finally{busy=false;}}
+global.kdSyncNow=sync;
 function scan(){document.querySelectorAll('[data-key],[data-store]').forEach(el=>known.add(el.dataset.key||el.dataset.store));if(!started&&document.querySelector('[data-send][data-url],#sp-root[data-url]')){started=true;try{state=mergeState(JSON.parse(storage.getItem('kd.sync.state')||'{}'),{});}catch{}capture();schedule();}}
 new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();
 global.addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();});global.addEventListener('storage',e=>{if(e.key==='kd.sync.state'){try{state=mergeState(state,JSON.parse(e.newValue));apply();schedule();}catch{}}});
