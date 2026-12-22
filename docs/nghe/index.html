@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer"><title>Nghe</title><style>
+body{font:17px/1.5 system-ui,sans-serif;background:#fffbeb;color:#1f2937;margin:0;padding:12px}
+main,#content{max-width:720px;margin:auto}button,input{font:inherit}
+button{padding:10px 14px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer}
+button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:8px 0}
+.row.playing{border-color:#2563eb;background:#eff6ff}.row span{flex:1}.row small{display:block;color:#6b7280}
+.bar{position:sticky;top:0;background:#fffbeb;padding:8px 0;z-index:1}audio{width:100%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}</style></head><body>
+<main id="gate"><h1>🎧 Nghe</h1><form id="unlock"><label for="password">Mật khẩu</label>
+<p><input id="password" type="password" autocomplete="current-password" required></p>
+<label><input id="remember" type="checkbox"> Nhớ mật khẩu trên máy này</label><p><button>Mở</button></p>
+<p role="status" id="error"></p></form></main><div id="content"></div>
+<script id="payload" type="application/octet-stream">S0RMWQEACSfAGMIkhYO7t9VCUPmohf/6Gb/bPDA0i4146mHFzfov6JBNXHkZpmMsWCnt6bY9wPUSwnqgoALZaOU451hEdgghsg65pC/LdIp5EhuFDvUmTpcWICGpniljC2qUjWceopxNzFEwDryg2CT1RuhrHDFWPZJ+AXhMSj62prqrBDm8lhkUUyLx3MRYB5Kl5JYt9MsyC3d3xXFdnryITZj0miZb8BTtND5k1yqDoGH0tYxt57i0G+jJkdyiUQNV5Ex9tHd+pRVoLbgK1ZCEmynw50jYE2nr9anA54SG9zpziIdX05Bp5RxqCUvM0bd+Ba21F1VtucxbAkSl9Y9wsODKDbFY1VzlweajHUtOxCp2oSrxMYpSp/OU3j4aZZ+sAZhOZLejHbqEaOhdQ95+catkN7Kpbx4cdSCla6xfnljX0joZl3aHcEDzixTFZ1t93kbbpd68Lawk20cigTwVlkeJHe8Lmr03QQQF5hPJj4xuDDOTjH7WtZe9hj1nwknGYo8eimbpV1Ha+om9SO+aUHIUxjKcu8GVhiTIu+WeAUG6Hr17YLcAQ2QATrqBkyzjfS/UAmUuCGDFVyM+mNsfW4XFT9O9VtFnR4UcK+SKQ/HfPoXVxVEATcBHpk4n/bBDKEU8jB1snKrm+Sm2X/7BzfC02J/G1LjjRrsHsDUaIqT6xuFwU6luoK8X+dHHnR2SNVKLT7YQAu2au3MH6ag31TOuPFetBItdOLAeFqF0Zkl2gLdT2t1gohoVOE1bt6bGrkSDpQCACS9eJjGPHfRnJqRwaT+p9cGjH4+U4bSvGhfUxqgYVdjLGchMOnMLfkMiIKLR6PuG1E1HBpNXeLIA7ukAnu4t9xVnbKCHenvp8e65lBeOHUVCWF6vWrW4BIFEEM4k4BUqTdbTGh06MORq+b/EM54QFYFgAnDGx8Kp+1V+u6h5/CuY4HsjnnqQ3zC//LyckK5ictPdiMSN4aAQ3N1uDA7AV1D9UWizVj6eJ+7tuj6wN5+2YMvaNmo6D6h6ijfsjxW5TyS2SEx1tqC9kb1qSuCSL6mVAdJ2Qcf6DYSpGCF2G3JS5ZncwNpHl8Ns2r9Yyt7XUmlS10H8mgRGCm/y5BVqwQnZXHVJySNhslpD2WQortaiK8VV8XRsaaE2PrTw9TNt5lXO/9NdVQ2KiQkgIJRNZg28Hzf8mCPSBrqBzUd0uwyzuzCfHLJW9mGD4hssVM0GbOBJCBPHom71reCzMSiR0tHlVs3oQOhpMcH1KOLb5Uwtj7O971AW4DYpnB6e8e/1ChJj25fVWHDKl/vc4desVUvUCDoLAmerRZwaJ8vMusyypgKskZIB3rXkYNjDQw4xsCGzhWbpBQ+8b9uxrtSoY8W/50u4NiDR6l14IdfBlOSZjV3HbTPvgNmX9HUwAZ7iHMvNoN6GxYbbWSUHLR77Z1X80RFTpgwkZZ4srJ4zx/PwCRB1KJZmeeONCl5VLL5lFmxUGHAnVExExijvYZaLu+8l4TDG+dXDSWrK/eCvy6C7FiMrv3zTramqilqirWDZn4HA3pp6gwTn8f8d15QbrtEquPF7+eL1BHyXRso0iQGmt0doZHE1KG/g2WQVG11iy5XV0ONGKOCSy/OPux5qVDdZMhRsixn6qVI279y6AX9fTXJKicC9wYSOZOJ9TpTlj/UmHurSbg==</script><script src="../assets/crypto.js"></script><script>
+const blob=Uint8Array.from(atob(document.getElementById('payload').textContent),c=>c.charCodeAt(0));
+let secret,items=[],lang='vi',current=-1,mode='next';const cache={};
+const $=id=>document.getElementById(id);
+async function bytes(i){
+  if(cache[i])return cache[i];
+  const r=await fetch(items[i].src);if(!r.ok)throw new Error('Không tải được (lỗi '+r.status+')');
+  const b=new Uint8Array(await r.arrayBuffer());
+  const salt=btoa(String.fromCharCode(...b.slice(9,25))),iter=new DataView(b.buffer).getUint32(5,false);
+  const key=typeof secret==='string'?await KD.crypto.keyFor(secret,salt,iter):secret;
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(25,37)},key,b.slice(37));
+  return cache[i]=URL.createObjectURL(new Blob([plain],{type:'audio/mpeg'}));
+}
+async function play(i){
+  current=i;const audio=$('player'),now=$('now');now.textContent='Đang tải…';mark();
+  try{const url=await bytes(i);if(current!==i)return;audio.src=url;now.textContent=items[i].title;
+    audio.play().catch(()=>{now.textContent=items[i].title+' — bấm ▶ trên thanh để nghe';});}
+  catch(e){now.textContent=e.message||'Không mở được file';}
+}
+function mark(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('playing',+r.dataset.i===current));}
+function list(){
+  $('list').innerHTML=items.map((t,i)=>t.lang!==lang?'':'<div class="row" data-i="'+i+'"><button data-play="'+i+'">▶</button><span>'+t.title+'<small>'+Math.round(t.seconds/60)+' phút · '+t.questions+' câu</small></span><button data-save="'+i+'">⬇</button></div>').join('');
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));mark();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play!==undefined)play(+b.dataset.play);
+  else if(b.dataset.lang){lang=b.dataset.lang;list();}
+  else if(b.dataset.mode){mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));}
+  else if(b.dataset.save!==undefined){const i=+b.dataset.save;b.textContent='…';
+    try{const a=document.createElement('a');a.href=await bytes(i);a.download=items[i].name;document.body.appendChild(a);a.click();a.remove();b.textContent='⬇';}
+    catch(err){b.textContent='⚠';}}
+});
+async function unlock(pw,remember){
+  try{const data=await KD.crypto.decryptBuffer(blob.buffer,pw);secret=pw;items=data.items;
+    $('content').innerHTML=data.body;$('gate').remove();await KD.crypto.savePassword(pw,remember,blob.buffer);
+    $('player').addEventListener('ended',()=>{if(mode==='one'){$('player').play();return;}
+      const same=items.map((t,i)=>i).filter(i=>items[i].lang===items[current].lang);
+      play(same[(same.indexOf(current)+1)%same.length]);});
+    list();}
+  catch(e){KD.crypto.clearPassword();$('error').textContent='Không mở được trang. Kiểm tra mật khẩu.';}
+}
+$('unlock').addEventListener('submit',e=>{e.preventDefault();unlock($('password').value,$('remember').checked);});
+KD.crypto.loadPassword().then(k=>{if(k)unlock(k,KD.crypto.isRemembered());});
+</script></body></html>
