@@ -60,7 +60,16 @@ $('#pet-choose').onclick=()=>{const name=$('#pet-name').value.trim();if(!species
 showPet();
 document.addEventListener('kd:sync-speaking',()=>{const next=read('sp.team');if(next&&Array.isArray(next.members)){team=next;showPet()}});
 function card(m){return '<div class="mission-content"><div class="mission-art">'+e(m.emoji||'🏆')+'</div><h3>'+e(m.title_en)+'</h3><p>'+e(m.title_vi)+' · '+e(m.minutes||5)+' phút</p><p>'+e(m.task_en||'')+'</p><ul>'+(m.questions||[]).slice(0,5).map(q=>'<li>'+e(q)+'</li>').join('')+'</ul><details class="outline"><summary>Dàn ý · My speaking plan</summary>'+outline(m)+'</details><div class="chips">'+(m.keywords||[]).slice(0,6).map(k=>'<span>'+e(k)+'</span>').join('')+'</div>'+(m.star_phrases||[]).map(p=>'<p class="star-phrase">⭐ '+e(p)+'</p>').join('')+'<button class="primary" data-mission="'+e(m.id)+'">Làm nhiệm vụ này · Let’s go!</button></div>'}
-function select(m,scroll){if(m&&/^(ans|nshn)-/.test(m.id)){document.querySelector('[data-speaking-tab=interview]')?.click();$('#pv-school').value=m.id.startsWith('nshn-')?'nshn':'ans';$('#pv-school').dispatchEvent(new Event('change'));return;}if(scroll)document.querySelector('[data-speaking-tab=topic]')?.click();mission=m;root.dataset.missionId=m?.id||'';if(!m)return;
+// Dàn ý buổi ANS trong tab Phỏng vấn thử: mặc định theo ngày hôm nay, chọn buổi nào thì hiện buổi đó. Hết lịch thì tự ẩn.
+let pvPicked=null;
+function pvOutline(m,open){const box=$('#pv-outline');if(!box)return;if(m)pvPicked=missions.some(x=>x.id===m.id&&x.outline)?m:null;
+const d=new Date(),today='ans-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),item=pvPicked||missions.find(x=>x.id===today);
+box.hidden=!item?.outline||$('#pv-school').value!=='ans'||$('#pv-lang').value==='vi';if(box.hidden)return;
+$('summary',box).textContent='📝 Dàn ý '+(item.id===today?'hôm nay':'buổi '+item.id.slice(10,12)+'/'+item.id.slice(8,10));
+$('div',box).innerHTML=outline(item)+'<p><small>Câu hỏi trong buổi phỏng vấn có thể khác dàn ý.</small></p>';
+if(open&&pvPicked){box.open=true;$('#pv-home').scrollIntoView({behavior:'instant',block:'start'})}}
+all('#pv-school,#pv-lang').forEach(s=>s.addEventListener('change',()=>pvOutline()));
+function select(m,scroll){if(m&&/^(ans|nshn)-/.test(m.id)){document.querySelector('[data-speaking-tab=interview]')?.click();$('#pv-school').value=m.id.startsWith('nshn-')?'nshn':'ans';$('#pv-school').dispatchEvent(new Event('change'));pvOutline(m,scroll);return;}if(scroll)document.querySelector('[data-speaking-tab=topic]')?.click();mission=m;root.dataset.missionId=m?.id||'';if(!m)return;
 $('#mission-card').innerHTML=card(m);const opt=all('#topic option').find(o=>o.dataset.mission===m.id);$('#topic').value=opt?opt.value:'';$('#custom-topic').value=opt?'':m.title_en;
 $('input[name=kind][value="topic"]').checked=true;$('#prompt').textContent=m.title_en;document.dispatchEvent(new Event('sp:mission-selected'));
 
@@ -95,7 +104,7 @@ $('#reward-skip').onclick=()=>{++runId;finish()};$('#reward-play').onclick=play;
 }
 
 const requested=new URLSearchParams(location.search).get('mission');
-const ansMission=missions.find(m=>m.id===requested&&m.island_id==='ans-invention'&&!m.boss);const initial=missions.find(m=>m.id===requested&&!/^(ans|nshn)-/.test(m.id))||state.daily_mission;if(initial&&$('#mission-card'))select(initial,false);
+const ansMission=missions.find(m=>m.id===requested&&m.island_id==='ans-invention'&&!m.boss);const initial=missions.find(m=>m.id===requested&&!/^(ans|nshn)-/.test(m.id))||state.daily_mission;if(initial&&$('#mission-card'))select(initial,false);pvOutline(ansMission,!!ansMission);
 return {team:()=>team,topicChange:custom=>{const opt=$('#topic').selectedOptions[0];select(custom?null:missions.find(m=>m.id===opt?.dataset.mission),false)}};
 }
 function init(root){if(root.dataset.ready)return;root.dataset.ready='1';
@@ -236,7 +245,7 @@ show(params.get('mode')==='interview'||/^(ans|nshn)-/.test(mission)||(!params.si
 all('[data-speaking-tab]').forEach(b=>b.onclick=()=>show(b.dataset.speakingTab));
 all('[data-segment]').forEach(b=>b.onclick=()=>{const select=$('#'+b.dataset.segment);select.value=b.dataset.value;select.dispatchEvent(new Event('change'));sync()});
 function sync(){all('[data-segment]').forEach(b=>b.setAttribute('aria-pressed',String($('#'+b.dataset.segment).value===b.dataset.value)))}
-all('#pv-school,#pv-lang').forEach(s=>s.addEventListener('change',sync));sync();
+all('#pv-school,#pv-lang').forEach(s=>s.addEventListener('change',sync));$('#pv-school').dispatchEvent(new Event('change'));
 $('#open-map').onclick=()=>{$('#speaking-more').open=true;};
 document.addEventListener('pv:recorded',()=>{show('topic',true);$('#record-panel').hidden=true;$('#review').scrollIntoView({block:'center'})});
 }

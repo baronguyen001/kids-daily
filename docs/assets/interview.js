@@ -12,7 +12,7 @@ function init(){
  stage.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false});
  stage.addEventListener('touchmove',event=>{if(event.touches.length>1)event.preventDefault();},{passive:false});
  const params=new URLSearchParams(location.search),scale=params.get('pvtest')==='1'?0.1:1;
- for(const [key,id,allowed] of [['school','pv-school',['ans','nshn']],['lang','pv-lang',['en','vi','mix']]])if(allowed.includes(params.get(key))&&(key!=='school'||!/^(ans|nshn)-/.test(params.get('mission')||'')))$('#'+id).value=params.get(key);
+ for(const [key,id,allowed] of [['school','pv-school',['ans','nshn']],['lang','pv-lang',['en','vi','mix']]])if(allowed.includes(params.get(key))&&(key!=='school'||!/^(ans|nshn)-/.test(params.get('mission')||''))){$('#'+id).value=params.get(key);$('#'+id).dispatchEvent(new Event('change'));}
  
  let session=null,wake=null,threshold=.025,activeQuestion,followups=new Set(),follow=false,lastPraise=0;
  let bank,stream,rec,ctx,analyser,frame,started,questions,records,askedHistory=[],index=-1,current,state,playing=false,transition=false,running=false,token=0;
