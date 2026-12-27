@@ -301,3 +301,15 @@
   document.addEventListener('dblclick', chan, {passive: false});
   document.addEventListener('wheel', e => { if (e.ctrlKey) chan(e); }, {passive: false});
 })();
+
+/* Nhật ký dùng web (27/12/2026): nạp nhat-ky.js ở mọi trang, trừ bản in và máy tự động (test, kiểm trang thật). */
+(function () {
+  'use strict';
+  if (typeof document === 'undefined' || !document.currentScript || !document.currentScript.src || /\/in-a4\.html$/.test(location.pathname)) return;
+  try { if (navigator.webdriver && localStorage.getItem('kd.nk.test') !== '1') return; } catch { return; }
+  const cho = window.kdCho = []; // lời gọi tới trước khi nhat-ky.js tải xong
+  for (const t of ['kdLog', 'kdDem']) window[t] = (...x) => { cho.push([t, x]); };
+  const s = document.createElement('script');
+  s.src = new URL('nhat-ky.js', document.currentScript.src).href;
+  document.head.append(s);
+})();

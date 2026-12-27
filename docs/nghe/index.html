@@ -63,7 +63,7 @@ function chonBo(b){
   document.title=b==='movers'?'Nghe Movers':'Nghe';b==='movers'?movers():list();
 }
 function hetBai(){
-  const t=items[current];
+  const t=items[current];window.kdDem&&kdDem('nghe.het.'+(t.mv?'mv'+dau(t):t.src.split('/').pop().replace(/\.\w+$/,'')));
   if(!t.mv){if(mode==='one'){$('player').play();return;}
     const same=items.map((t,i)=>i).filter(i=>items[i].lang===items[current].lang);
     play(same[(same.indexOf(current)+1)%same.length]);return;}

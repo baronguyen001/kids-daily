@@ -74,13 +74,15 @@ function veXong(){const d=S.ds.filter(dung).length,sai=S.ds.filter(i=>!dung(i)),
  <div class="hang">${sai.length?nut('lai','','nut',`🔁 Làm lại ${sai.length} câu sai`):''}<a class="nut ${sai.length?'phu':'xanh'}" href="../tung/">Về trang của con</a></div><div class="hang">${nut('dau','','nut phu','Làm lại cả đề')}</div>`}
 function ve(dau){const b=$('#bai');b.hidden=false;b.innerHTML=!B?veDs():S.man==='xong'?veXong():veLam();const i=$('#chu');if(i)i.oninput=()=>{S.tl[cau]=i.value.trim();luu()};const t=$('#tim');if(t){t.oninput=()=>{L.tim=t.value.trim();locLai()};$('#tt').onchange=e=>{L.tt=e.target.value;locLai()};$('#sap').onchange=e=>{L.sap=e.target.value;locLai()}}if(dau)scrollTo(0,0)}
 // Chỉ lần làm đầu tiên được ghi điểm (làm lại cả đề thì không). Điểm ghi vào ô điểm của ngày trên phiếu; bố mẹ đã ghi tay thì giữ nguyên.
+// Nhật ký dùng web: mỗi lượt nộp một dòng (mã, đúng, tổng, giây, lượt, làm lại cả đề, câu sai, câu chờ bố mẹ xem).
+function nhatKy(){const c=S.ds.filter(i=>B.cau[i].loai==='noi'&&!S.tl[i]);window.kdLog?.('de',B.ma,S.ds.filter(dung).length,S.ds.length,S.luot===1?S.giay:'',S.luot,S.lai||0,S.ds.filter(i=>!dung(i)&&!c.includes(i)).map(i=>i+1).join(' '),c.length,S.nk||(S.nk=Math.random().toString(36).slice(2,7)));luu()}
 function ghiDiem(){const d=S.ds.filter(dung).length,cho=S.ds.filter(i=>B.cau[i].loai==='noi'&&!S.tl[i]).map(i=>i+1),sai=S.ds.filter(i=>!dung(i)&&!cho.includes(i+1)).map(i=>i+1),kq=d+'/'+S.ds.length,k='kd:'+(B.ngay||nayVn())+':diem:'+(B.ngay?B.bo||'ANS':B.ma),cu=doc(k),may=doc('lb:'+B.ma+':diem');
  if(!cu||cu===may)ghi(k,kq);ghi('lb:'+B.ma+':diem',kq);ghi(k+' trên máy',`${kq}${sai.length?' · sai câu '+sai.join(', '):cho.length?'':' · đúng hết'}${cho.length?' · chờ xem câu '+cho.join(', '):''} · ${Math.max(1,Math.round(S.giay/60))} phút`)}
 const A={loc:v=>{const[k,x]=v.split('|');L[k]=x;locLai()},xoaloc:()=>{L={...L,tim:'',nhom:'',tt:''};$('#tim').value=$('#tt').value='';locLai()},them:()=>{hienN+=20;$('#kq').innerHTML=veKq()},de:v=>{history.pushState(null,'','?de='+encodeURIComponent(v));moDe(v)},ra:()=>{if(history.state===null&&D.ds.length){history.replaceState(null,'','./')}B=null;ve(1)},
  cau:v=>{if(v==='')return;nhac='';cau=+v;ve(1)},toi:v=>{const e=$('#c'+v);if(e)e.scrollIntoView({behavior:'smooth'})},
  chon:v=>{S.tl[cau]=S.tl[cau]===v?'':v;nhac='';luu();ve()},go:v=>{let t=S.tl[cau]||'';t=v==='xoa'?t.slice(0,-1):t.length<5?t+v:t;S.tl[cau]=t;nhac='';luu();ve()},
- nop:()=>{const c=chua();if(c.length&&nhac===''){nhac=`Còn câu ${c.map(i=>i+1).join(', ')} chưa làm. Con làm nốt, hoặc bấm Nộp bài lần nữa.`;ve();$('.nhac').scrollIntoView({block:'center'});return}nhac='';S.man='xong';luu();if(S.luot===1&&!S.lai)ghiDiem();ve(1)},
- noi:v=>{const[i,t]=v.split('|');S.tl[i]=t;luu();if(S.luot===1&&!S.lai)ghiDiem();ve()},
+ nop:()=>{const c=chua();if(c.length&&nhac===''){nhac=`Còn câu ${c.map(i=>i+1).join(', ')} chưa làm. Con làm nốt, hoặc bấm Nộp bài lần nữa.`;ve();$('.nhac').scrollIntoView({block:'center'});return}nhac='';S.man='xong';luu();if(S.luot===1&&!S.lai)ghiDiem();nhatKy();ve(1)},
+ noi:v=>{const[i,t]=v.split('|');S.tl[i]=t;luu();if(S.luot===1&&!S.lai)ghiDiem();nhatKy();ve()},
  lai:()=>{const s=S.ds.filter(i=>!dung(i));S={...S,ds:s,luot:S.luot+1,man:'lam'};s.forEach(i=>delete S.tl[i]);cau=s[0];luu();ve(1)},
  dau:()=>{S={...moi(),lai:1};cau=0;luu();ve(1)}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
@@ -89,6 +91,7 @@ addEventListener('popstate',()=>{const k=new URLSearchParams(location.search).ge
 setInterval(()=>{if(B&&S&&S.man==='lam'&&S.luot===1&&!document.hidden){S.giay++;if(S.giay%15===0)luu()}},1000);
 async function moDe(k){try{B=PLAIN?await(await fetch(k+'.json')).json():await KD.crypto.fetchJson(k+'.bin',K)}catch{$('#bai').innerHTML='<div class="the">Chưa tải được bài. Kiểm mạng rồi mở lại nhé.</div>';$('#bai').hidden=false;return}
  try{S=JSON.parse(doc(kLuu()))}catch{S=null}if(!S||!S.tl||!Array.isArray(S.ds)||!S.ds.length||S.ds.some(i=>!B.cau[i]))S=moi();cau=S.ds.find(i=>!S.tl[i])??S.ds[0];nhac='';ve(1)}
+const moDe_=moDe;moDe=async k=>{await moDe_(k);if(B&&B.ma)window.kdLog?.('mo',B.ma)};
 function vao(d){D=d;$('#gate').hidden=true;if(D.url&&!$('[data-send]')){const u=document.createElement('span');u.hidden=true;u.dataset.send='';u.dataset.url=D.url;document.body.append(u)}const k=new URLSearchParams(location.search).get('de');D.ds.some(x=>x.ma===k)?moDe(k):ve()}
 async function mo(p,nho){const e=$('#error');e.textContent='Đang mở…';try{const b=Uint8Array.from(atob($('#payload').textContent),c=>c.charCodeAt(0)).buffer,d=await KD.crypto.decryptBuffer(b,p);K=p;await KD.crypto.savePassword(p,nho,b);vao(d.data)}catch{KD.crypto.clearPassword();e.textContent='Không mở được trang. Kiểm tra mật khẩu.'}}
 if(PLAIN)vao(PLAIN);else{$('#unlock').onsubmit=e=>{e.preventDefault();mo($('#password').value,$('#remember').checked)};KD.crypto.loadPassword().then(k=>{if(k)mo(k,KD.crypto.isRemembered())})}

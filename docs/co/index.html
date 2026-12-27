@@ -70,14 +70,15 @@ function veAB(ab){veMui(ab.map(m=>m+'d'));document.querySelectorAll('.mui g').fo
 function nutTiep(){const het=cau===B.do.length-1;if(het&&ma==='ON'){$('.hang').innerHTML=nutOn()+'<a class="nut xanh" href="../tung/">Xong! Về trang của con</a>';return}$('.hang').innerHTML=`${het&&!B.la?'':'<button class="nut phu" data-a="cau" data-v="0">Làm lại</button>'}${het?nutThem()+(B.la?'':nutLi())+(ma==='OT7'?nutOn():'')+'<button class="nut xanh" data-a="man" data-v="nho">Xong! Xem thẻ nhớ</button>':'<button class="nut" data-a="cau" data-v="1">Câu sau</button>'}`}
 async function dung(m,q){khoa=1;const t=chay;
  if(q.hai&&!buoc2){await diNuoc(q.sau);if(t!==chay)return;veBan(q.sau.f);kq('👍 Đúng nước đầu! Xem bạn đáp nhé…','dung');await cho(700);if(t!==chay)return;await diNuoc(q.tra);if(t!==chay)return;const o=q.tra.d[0];veBan(q.tra.f);oVua(o.slice(0,2),o.slice(2,4));buoc2=1;khoa=0;kq('Bạn đáp rồi. Giờ con chiếu hết đi!','');return}
- xoaSai(q);const giai=q.giai;if(buoc2)q=q.hai;diem[cau]=1;const day=q.tot||q.day,s=m===day;if(s){await diNuoc(q.sau);if(t!==chay)return;veBan(q.sau.f);oVua(m.slice(0,2),m.slice(2,4))}else veMui([day+'x']);
+ xoaSai(q);const giai=q.giai;if(buoc2)q=q.hai;diem[cau]=1;nkXong();const day=q.tot||q.day,s=m===day;if(s){await diNuoc(q.sau);if(t!==chay)return;veBan(q.sau.f);oVua(m.slice(0,2),m.slice(2,4))}else veMui([day+'x']);
  kq((s?'🎉 Đúng rồi! ':'👍 Nước này cũng được. Cách trong bài: ')+giai,'dung');$('.cham').children[cau].className='x';if(cau===B.do.length-1)xongDo();nutTiep()}
 // luyện thêm: bộ câu thứ hai của mỗi bài, làm dở thì lần sau vào tiếp đúng câu đó
 const datCho=n=>{try{localStorage.setItem(khoaG('them-cau'),n)}catch{}},layCho=()=>{try{return +localStorage.getItem(khoaG('them-cau'))||0}catch{return 0}};
 const xongDo=()=>{ghi(B.la?'them':'do');if(B.la)datCho(0)},nutThem=()=>!B.la&&B.them&&B.them.length?`<button class="nut" data-a="luyen">💪 Luyện thêm ${B.them.length} câu</button>`:'';
 // câu làm sai: nhớ trên máy này, xoá khi ôn lại đúng ngay lần đầu
 const docSai=()=>{try{return JSON.parse(localStorage.getItem('co:sai'))||[]}catch{return[]}},luuSai=a=>{try{localStorage.setItem('co:sai',JSON.stringify(a))}catch{}};
-const nhoSai=q=>{truot=1;const k=(q.bai||ma)+'|'+q.id,a=docSai();if(!a.includes(k))luuSai([...a,k])},xoaSai=q=>{if(ma==='ON'&&!truot)luuSai(docSai().filter(x=>x!==q.bai+'|'+q.id))};
+const nk=x=>window.kdDem?.('co.'+(B.la?ma+'+':ma)+'.'+x),nkXong=()=>{nk('xong');if(!truot)nk('dung1')};
+const nhoSai=q=>{truot=1;nk('sai');const k=(q.bai||ma)+'|'+q.id,a=docSai();if(!a.includes(k))luuSai([...a,k])},xoaSai=q=>{if(ma==='ON'&&!truot)luuSai(docSai().filter(x=>x!==q.bai+'|'+q.id))};
 const nutOn=()=>{const n=docSai().length;return n?`<button class="nut" data-a="on">🔁 Ôn lại ${n>10?10:n} câu sai</button>`:''};
 const TEN={P:'Tốt',N:'Mã',B:'Tượng',R:'Xe',Q:'Hậu'};
 async function sai(m,q){nhoSai(q);const ph=!buoc2&&q.phat&&q.phat[m];if(!ph)return bao(m,q);
@@ -112,8 +113,8 @@ async function moOn(){dungLai();const ds=[],con=[];try{for(const k of docSai()){
 async function moBai(k){try{B=await tai(k)}catch{$('#co').innerHTML='<div class="loi sai">Chưa tải được bài. Kiểm mạng rồi mở lại nhé.</div>';$('#co').hidden=false;return}
  ma=k;man='xem';ca=0;cau=0;diem=[];ve();scrollTo(0,0)}
 const A={luyen:()=>{dungLai();B={...B,do:B.them,la:1};man='do';cau=Math.min(layCho(),B.do.length-1);diem=Array.from({length:cau},()=>1);ve();scrollTo(0,0)},man:v=>{if(B.la)B=kho[ma];man=v;if(v==='xem')ca=0;if(v==='do'){cau=0;diem=[]}ve();scrollTo(0,0)},bai:v=>{history.replaceState(null,'','?buoi='+v);moBai(v)},phat:()=>{if(dangChay){dungLai();tinh()}else phat()},lai:()=>{ca=0;xongCanh=false;phat()},
- lui:()=>{ca--;phat(1)},toi:()=>{if(!chuaMo)ca++;phat(1)},cau:v=>{chay++;cau=Math.min(B.do.length-1,cau+ +v);veDo()},on:()=>moOn(),goiy:()=>{if(khoa)return;const q=B.do[cau];if(q.doa){veMui([q.doa+'d']);kq('💡 Bạn định đi theo mũi tên đỏ. Con đỡ thế nào?','')}else if(q.cham)kq('💡 Nhìn từng chấm: ô nào bị quân bạn nhìn vào thì tránh.','');else{chon=cq().day.slice(0,2);veChon();kq('💡 Thử đi quân này xem!','')}},
- luat:v=>{if(khoa)return;const q=B.do[cau];if(+v!==q.dung){nhoSai(q);kq('🤔 Chưa đúng. '+q.giai,'sai');return}xoaSai(q);khoa=1;diem[cau]=1;kq('🎉 Đúng rồi! '+q.giai,'dung');$('.cham').children[cau].className='x';if(cau===B.do.length-1)xongDo();nutTiep()},
+ lui:()=>{ca--;phat(1)},toi:()=>{if(!chuaMo)ca++;phat(1)},cau:v=>{chay++;cau=Math.min(B.do.length-1,cau+ +v);veDo()},on:()=>moOn(),goiy:()=>{if(khoa)return;nk('goiy');const q=B.do[cau];if(q.doa){veMui([q.doa+'d']);kq('💡 Bạn định đi theo mũi tên đỏ. Con đỡ thế nào?','')}else if(q.cham)kq('💡 Nhìn từng chấm: ô nào bị quân bạn nhìn vào thì tránh.','');else{chon=cq().day.slice(0,2);veChon();kq('💡 Thử đi quân này xem!','')}},
+ luat:v=>{if(khoa)return;const q=B.do[cau];if(+v!==q.dung){nhoSai(q);kq('🤔 Chưa đúng. '+q.giai,'sai');return}xoaSai(q);khoa=1;diem[cau]=1;nkXong();kq('🎉 Đúng rồi! '+q.giai,'dung');$('.cham').children[cau].className='x';if(cau===B.do.length-1)xongDo();nutTiep()},
  ab:v=>{if(khoa)return;const q=B.do[cau],m=q.ab[v];m===q.tot?dung(m,q):sai(m,q)},yt:()=>{$('.yt').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${B.vd[0]}?start=${B.vd[1]}&end=${B.vd[2]}&autoplay=1&rel=0&playsinline=1" allow="autoplay;encrypted-media;fullscreen" allowfullscreen title="${esc(B.vd[3])}"></iframe>`}};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){A[a.dataset.a](a.dataset.v);return}const g=e.target.closest('g[data-bai]');if(g){A.bai(g.dataset.bai);return}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&dangChay){dungLai();tinh()}});
