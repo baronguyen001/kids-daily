@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer"><title>Nghe</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23fbbf24%22/%3E%3Ccircle cx=%2232%22 cy=%2233%22 r=%2219%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2225%22 cy=%2229%22 r=%223%22 fill=%22%231f2937%22/%3E%3Ccircle cx=%2239%22 cy=%2229%22 r=%223%22 fill=%22%231f2937%22/%3E%3Cpath d=%22M23 38q9 10 18 0%22 fill=%22none%22 stroke=%22%231f2937%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%2221%22 cy=%2237%22 r=%223%22 fill=%22%23fda4af%22/%3E%3Ccircle cx=%2243%22 cy=%2237%22 r=%223%22 fill=%22%23fda4af%22/%3E%3C/svg%3E"><link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png"><style>
+body{font:17px/1.5 system-ui,sans-serif;background:#fffbeb;color:#1f2937;margin:0;padding:12px}
+main,#content{max-width:720px;margin:auto}button,input{font:inherit}
+button{padding:10px 14px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;cursor:pointer}
+button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px;margin:8px 0}
+.row.playing{border-color:#2563eb;background:#eff6ff}.row span{flex:1}.row small{display:block;color:#6b7280}
+.bar{position:sticky;top:0;background:#fffbeb;padding:8px 0;z-index:1}audio{width:100%}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}</style></head><body>
+<main id="gate"><h1>🎧 Nghe</h1><form id="unlock"><label for="password">Mật khẩu</label>
+<p><input id="password" type="password" autocomplete="current-password" required></p>
+<label><input id="remember" type="checkbox"> Nhớ mật khẩu trên máy này</label><p><button>Mở</button></p>
+<p role="status" id="error"></p></form></main><div id="content"></div>
+<script id="payload" type="application/octet-stream">S0RMWQEACSfAGMIkhYO7t9VCUPmohf/6GSpDV0K2S/MT7FBlBFpsIPNpjMjIbBNRKtmpWu2FkPpBcSBZqO/MvB3BgcZ8gy2QhGKfOLM4sK3Fieml7R+vuVZeTZuJyoSzJoI98mAdd7OngzAKtB1CPMGYlmN19m8NsxKLXctgR9kx2HapoJLyODQ2xFAXkHVSRJ1q4XptqrFnUfj5m1pWNsMq898TZT+7bXHNQOvwwUyfhcP7RS5P7v0kRUsWuFfJV3WugsZsfio3B+eODfdKY5YGKok17wwdSNKZOzX1UCHDImydWHBq4WE+oCd2Y5LC48PaurfVv3m3GcBIzN1UqqUkKCNYs+VaaeXQ6kaxY60iDblDOd7oVOSug5PF8gVb7lEmui0JWw4jf4ok9B+FQ/Eec3KvMSgJxjIYFD+jDbCEQaHVHf75xuw2333Myi8Ykq/DPboAfhg8U8B4txvpFvq52g7IVvYfHDmDIWTNZosJhRWftQEmULWJoraIJAd99TfD3B4P39MVU8uUbqMelX4BEp2lzX5pKs6QsGVMbAcvMFgSNVc8M02ZjZYa81im6wRfCcfhj3HBwykFFOisSRDAdxHE8fRsrBbd9WwnoSKUyb+QNfkh6A4r1HudUOjVuU2i+xzpd92xWFJjwmz/mQqwCPKj0Ozy5/wFouuJzIQWaRKPgMqKB3XPSaa2DxKf8UezAbKQgS16DMyomvk/w1hRJD2gcYczU7myUOawWACeACSR5majc2z+te+XMp3Ou502AJpSEAjn3zNMx/g3L2LRDKWxKkVvdEuoBWuOGYpdKM+WWAu819gTzAcyzVerbFtcuIhyylbJ2B7nWCdVhOj/22UDWGwMZUC2F82xgBXKFcgi7F582zTnP6VWfUeqYT/3PJF565htDMzS1zYfOcjNxNpiBPgSNzRySqFivd7I1jLkdGJnTEkDIYPnEe6mmHsNA+bPieUvZv0lsJgRhdV8rFTAqMuJ3sy+IWqzeel+K3Vi3FoeZCvCCgMP3n+jROoe5NZaMJ1upTEbDcDIYhOiwVd2oM3qK6GT7m3XbMgr+mImfFzzfk0I/7uywDxPMSJOm5aKpPpnDMx0zDo5rFzCaGFhbYu20+Ne+fcw0n/FfwJUtkw1rdblPQqFZUJjWfCFd4ilBGDMNBMZ3dguykNtMyjHRxtT8xqmuocQ+ORhlvTBMuhA1R+JTy6ibWmiByPJH2zyBlx2tJG9yRyAGNXa8b+cy9kuCHybqgIhV6XF6i9gY1H/EAA5kyCIAmF7opQ8Od3N8ZipJWQyoR5VGyE2YAaSY8byazGEvxrculw3OngzwdGVf0LhgzZyCR5BOlBWRl4OIiXivgUfFzzBmqNlQyWVF6smLXQ0lRRdD9IhcCxNsE0SZAebHN8AawzqAhMNIx9rfjmSEpD8K6pHkDGG09xDHtcU6h2PHahYfxSa2x47fgoqWHYoscco09PVRbvo+QCrxDUvb9u//0+XwpTqG38MwuICF4CRcJn3gRV9HgJgSDI25+39Rkhf5osea6Aejt//7/iiz90UxBOZmPkV3f1tZzt7vrQj3AD7tRKbF8UgX8HKQiTM9ZAYqk8vEWW4fMxDVruXVqDHsPXUwtkLRsS2hnuzY+YvPk+9Sg8iVfJevFRzlrCHlj+pTCxUarrNSsDBC1EcsBPDmmNd2ZxrteIB</script><script src="../assets/crypto.js"></script><script>
+const blob=Uint8Array.from(atob(document.getElementById('payload').textContent),c=>c.charCodeAt(0));
+let secret,items=[],lang='vi',current=-1,mode='next';const cache={};
+const $=id=>document.getElementById(id);
+async function bytes(i){
+  if(cache[i])return cache[i];
+  const r=await fetch(items[i].src);if(!r.ok)throw new Error('Không tải được (lỗi '+r.status+')');
+  const b=new Uint8Array(await r.arrayBuffer());
+  const salt=btoa(String.fromCharCode(...b.slice(9,25))),iter=new DataView(b.buffer).getUint32(5,false);
+  const key=typeof secret==='string'?await KD.crypto.keyFor(secret,salt,iter):secret;
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(25,37)},key,b.slice(37));
+  return cache[i]=URL.createObjectURL(new Blob([plain],{type:'audio/mpeg'}));
+}
+async function play(i){
+  current=i;const audio=$('player'),now=$('now');now.textContent='Đang tải…';mark();
+  try{const url=await bytes(i);if(current!==i)return;audio.src=url;now.textContent=items[i].title;
+    audio.play().catch(()=>{now.textContent=items[i].title+' — bấm ▶ trên thanh để nghe';});}
+  catch(e){now.textContent=e.message||'Không mở được file';}
+}
+function mark(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('playing',+r.dataset.i===current));}
+function list(){
+  $('list').innerHTML=items.map((t,i)=>t.lang!==lang?'':'<div class="row" data-i="'+i+'"><button data-play="'+i+'">▶</button><span>'+t.title+'<small>'+Math.round(t.seconds/60)+' phút · '+t.questions+' câu</small></span><button data-save="'+i+'">⬇</button></div>').join('');
+  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));mark();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.play!==undefined)play(+b.dataset.play);
+  else if(b.dataset.lang){lang=b.dataset.lang;list();}
+  else if(b.dataset.mode){mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));}
+  else if(b.dataset.save!==undefined){const i=+b.dataset.save;b.textContent='…';
+    try{const a=document.createElement('a');a.href=await bytes(i);a.download=items[i].name;document.body.appendChild(a);a.click();a.remove();b.textContent='⬇';}
+    catch(err){b.textContent='⚠';}}
+});
+async function unlock(pw,remember){
+  try{const data=await KD.crypto.decryptBuffer(blob.buffer,pw);secret=pw;items=data.items;
+    $('content').innerHTML=data.body;$('gate').remove();await KD.crypto.savePassword(pw,remember,blob.buffer);
+    $('player').addEventListener('ended',()=>{if(mode==='one'){$('player').play();return;}
+      const same=items.map((t,i)=>i).filter(i=>items[i].lang===items[current].lang);
+      play(same[(same.indexOf(current)+1)%same.length]);});
+    list();}
+  catch(e){KD.crypto.clearPassword();$('error').textContent='Không mở được trang. Kiểm tra mật khẩu.';}
+}
+$('unlock').addEventListener('submit',e=>{e.preventDefault();unlock($('password').value,$('remember').checked);});
+KD.crypto.loadPassword().then(k=>{if(k)unlock(k,KD.crypto.isRemembered());});
+</script></body></html>
