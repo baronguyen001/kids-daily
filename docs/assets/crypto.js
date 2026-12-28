@@ -5,6 +5,9 @@
 
   const MAGIC = "KDLY";
   const PW_KEY = "kd.key.v7";
+  // Địa chỉ Apps Script cấp khoá; build.tep_crypto điền khi site đã chuyển sang khoá dài. Để nguyên thì mật khẩu gõ tay chính là khoá như cũ.
+  const MAY_CHU = "https://script.google.com/macros/s/AKfycbw7KjHzpH0xYE_cqC6U3juicbyrL6CcI59sF-JVWIWDtAlMKj7MZSAd3OlBuJY5cz0irA/exec";
+  const DAI = 24, HOI_LAI = 5000, CHO_TOI_DA = 15 * 60e3, NHIP_NHAT_KY = 30 * 60e3;
   let activeSalt, activeIterations;
 
   class BadPasswordError extends Error {
@@ -173,20 +176,24 @@
     return promise;
   }
 
-  async function savePassword(secret, remember = false, buffer) {
+  // Mỗi khoá một chỗ nhớ: không tên = khoá chung của site, 'bo-me' = khoá riêng của trang bố mẹ.
+  const cho = (ten) => (ten ? "kd.key." + ten : PW_KEY);
+
+  async function savePassword(secret, remember = false, buffer, ten) {
     const salt = buffer ? new Uint8Array(buffer,9,16) : activeSalt;
     const iterations = buffer ? new DataView(buffer).getUint32(5,false) : activeIterations;
     const key = await resolveKey(secret,salt,iterations);
     const raw = arrayBufferToBase64(await crypto.subtle.exportKey('raw',key));
-    clearPassword();
+    clearPassword(ten || "");
+    if (!ten) rawChung = raw;
     activeSalt=salt; activeIterations=iterations;
-    try { (remember ? localStorage : sessionStorage).setItem(PW_KEY,JSON.stringify({raw,salt:arrayBufferToBase64(salt),iterations})); } catch(e) {}
+    try { (remember ? localStorage : sessionStorage).setItem(cho(ten),JSON.stringify({raw,salt:arrayBufferToBase64(salt),iterations})); } catch(e) {}
   }
-  async function loadPassword() {
+  async function loadPassword(ten) {
     for (const name of ['localStorage','sessionStorage']) {
       try {
         window[name].removeItem('kd.pw');
-        const value=JSON.parse(window[name].getItem(PW_KEY));
+        const value=JSON.parse(window[name].getItem(cho(ten)));
         if(value) {
           activeSalt=base64ToBytes(value.salt); activeIterations=value.iterations;
           return await crypto.subtle.importKey('raw',base64ToBytes(value.raw),{name:'AES-GCM'},true,['encrypt','decrypt']);
@@ -195,14 +202,125 @@
     }
     return null;
   }
-  function isRemembered() {
-    try { return localStorage.getItem(PW_KEY) !== null; } catch (err) { return false; }
+  function isRemembered(ten) {
+    try { return localStorage.getItem(cho(ten)) !== null; } catch (err) { return false; }
   }
-  function clearPassword() {
+  /** Không tham số: quên mọi khoá trên máy. Có tên ('' = khoá chung): chỉ quên khoá đó. */
+  function clearPassword(ten) {
+    if (!ten) rawChung = "";
     for (const name of ['localStorage', 'sessionStorage']) {
-      try { window[name].removeItem(PW_KEY); window[name].removeItem('kd.pw'); } catch (err) {}
+      for (const k of ten === undefined ? [PW_KEY, cho('bo-me'), 'kd.pw'] : [cho(ten), 'kd.pw']) {
+        try { window[name].removeItem(k); } catch (err) {}
+      }
     }
     keyCache.clear();
+  }
+
+  /* ---- Duyệt thiết bị (27/12/2026): máy chủ chỉ trả khoá cho máy bố đã duyệt trên Telegram ---- */
+  const mayChu = () => (/^https:/.test(MAY_CHU) ? MAY_CHU : "");
+  const fetchGoc = window.fetch;
+
+  /* Mã truy cập (28/12/2026): máy chủ chỉ nhận yêu cầu kèm SHA-256("kd-api:" + khoá chung đã dẫn xuất). Gắn ở đây cho mọi trang,
+   * trong thân yêu cầu chứ không trên địa chỉ. Khoá lấy trong bộ nhớ trước, vì máy chặn lưu trữ vẫn phải chạy được trong phiên đó. */
+  let rawChung = "";
+  async function maTruyCap() {
+    let raw = rawChung;
+    for (const name of ["localStorage", "sessionStorage"]) {
+      if (raw) break;
+      try { raw = JSON.parse(window[name].getItem(PW_KEY)).raw; } catch (e) {}
+    }
+    if (!raw) return "";
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kd-api:" + raw));
+    return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+  }
+  if (mayChu()) window.fetch = async function (url, o) {
+    if (String(url) === mayChu() && o && typeof o.body === "string" && o.body[0] === "{") {
+      const ma = await maTruyCap();
+      if (ma) o = { ...o, body: '{"ma":"' + ma + '",' + o.body.slice(1) }; // chèn chuỗi: khúc ghi âm tới 12 MB, không phân tích lại
+    }
+    return fetchGoc.call(window, url, o);
+  };
+  const nghi = (ms) => new Promise((r) => setTimeout(r, ms));
+  let idTam, khoaChungNhan, luotMo = 0, ipCho;
+
+  /** Id của máy có giá trị như mật khẩu (máy đã duyệt + mật khẩu = khoá): chỉ gửi cho máy chủ, không hiện ra đâu. */
+  function idMay() {
+    const moi = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    try {
+      const cu = localStorage.getItem("kd.may");
+      if (/^[0-9a-f]{32}$/.test(cu || "")) return cu;
+      idTam = idTam || moi();
+      localStorage.setItem("kd.may", idTam);
+    } catch (e) { idTam = idTam || moi(); }
+    return idTam;
+  }
+
+  function trangNay() {
+    const d = location.pathname.replace(/^\/kids-daily(?=\/)/, "").split("/").filter((x) => x && x !== "index.html");
+    return d[0] === "speaking" && d[1] === "admin" ? "vi" : (d[0] || "cua").replace(".html", "");
+  }
+
+  async function goiHan(url, options, ms) {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetchGoc.call(window, url, { ...options, signal: ctl.signal }); // khoa, may_mo không cần mã
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.text();
+    } finally { clearTimeout(t); }
+  }
+
+  const goiMayChu = async (body) => JSON.parse(await goiHan(mayChu(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) }, 30000));
+  /** Chỉ để bố xem, không dùng để quyết định; hỏng thì để trống. */
+  const ipNay = () => (ipCho = ipCho || goiHan("https://api.ipify.org", {}, 3000).then((s) => s.trim().slice(0, 45)).catch(() => ""));
+
+  function baoLoi(chu) {
+    const e = new Error(chu);
+    e.thongBao = chu;
+    return e;
+  }
+
+  /** Nhật ký mở trang bằng khoá đã nhớ: không chặn trang, tối đa 1 lần mỗi trang mỗi 30 phút; máy tự động không ghi. */
+  function ghiMo(trang) {
+    const k = "kd.mo." + trang;
+    try {
+      if (navigator.webdriver && localStorage.getItem("kd.nk.test") !== "1") return;
+      if (Date.now() - (Number(localStorage.getItem(k)) || 0) < NHIP_NHAT_KY) return;
+      localStorage.setItem(k, String(Date.now()));
+    } catch (e) { return; }
+    ipNay().then((ip) => goiMayChu({ a: "may_mo", may: idMay(), trang, ua: navigator.userAgent, ip })).then((x) => {
+      if (x && x.tu_choi) { clearPassword(); location.reload(); }
+    }).catch(() => { try { localStorage.removeItem(k); } catch (e) {} });
+  }
+
+  /** Đổi thứ người dùng gõ (hoặc khoá máy đã nhớ) thành khoá giải mã trang. Lỗi có .thongBao là câu hiện được cho người dùng. */
+  async function moKhoa(chuoi, { trang = trangNay(), bao } = {}) {
+    if (!mayChu()) return chuoi;
+    if (typeof chuoi !== "string") { ghiMo(trang); return chuoi; }
+    chuoi = chuoi.trim();
+    if (chuoi.length >= DAI) return chuoi;
+    bao = bao || ((t) => { const e = document.getElementById("error"); if (e) e.textContent = t; });
+    const luot = ++luotMo, het = Date.now() + CHO_TOI_DA;
+    bao("Đang mở…");
+    const goi = { a: "khoa", may: idMay(), mk: chuoi, trang, ua: navigator.userAgent, ip: await ipNay(),
+      man_hinh: screen.width + "x" + screen.height + " x" + devicePixelRatio + " cham " + (navigator.maxTouchPoints || 0) };
+    let dangCho = false, hong = 0;
+    for (;;) {
+      const x = await goiMayChu(goi).catch(() => null);
+      if (luot !== luotMo) return new Promise(() => {}); // đã bấm Mở lần nữa: lượt này thôi
+      if (x && x.ok && typeof x.khoa === "string") {
+        bao("");
+        khoaChungNhan = x.khoa;
+        if (trang !== "bo-me") return x.khoa;
+        if (typeof x.khoa_bome === "string") return x.khoa_bome;
+        throw baoLoi("Máy chủ chưa trả khoá của trang bố mẹ.");
+      }
+      if (x && x.tu_choi) throw baoLoi("Bố đã từ chối máy này nên không mở được.");
+      if (x && x.err) throw baoLoi(x.err);
+      if (x && x.cho_duyet) { dangCho = true; bao("Đang chờ bố duyệt máy này trên Telegram. Để yên trang này, duyệt xong trang tự mở."); }
+      else if (!dangCho && ++hong >= 4) throw baoLoi("Không gọi được máy chủ. Kiểm tra mạng rồi bấm Mở lại.");
+      if (Date.now() > het) throw baoLoi("Bố chưa duyệt máy này. Khi bố duyệt xong, bấm Mở lại.");
+      await nghi(dangCho ? HOI_LAI : 1500);
+    }
   }
 
   async function encryptFeedback(payload, password, options = {}) {
@@ -232,6 +350,8 @@
     savePassword,
     loadPassword,
     clearPassword,
+    moKhoa,
+    khoaChung: () => khoaChungNhan,
     BadPasswordError,
     BadFormatError,
   };
