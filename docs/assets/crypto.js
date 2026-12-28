@@ -273,6 +273,47 @@
   /** Chỉ để bố xem, không dùng để quyết định; hỏng thì để trống. */
   const ipNay = () => (ipCho = ipCho || goiHan("https://api.ipify.org", {}, 3000).then((s) => s.trim().slice(0, 45)).catch(() => ""));
 
+  /* ---- Hộp chờ duyệt (28/12/2026, bố: thông báo cần nổi hơn, ghi rõ IP và thiết bị) ---- */
+  function thongTinMay(ua) {
+    const cham = navigator.maxTouchPoints || 0, v = (re) => ((ua.match(re) || [])[1] || "").replace(/_/g, ".");
+    const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && cham > 0);
+    const may = ipad ? "iPad" : /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Điện thoại Android" : "Máy tính bảng Android")
+      : /Windows/.test(ua) ? "Máy tính Windows (PC)" : /Macintosh/.test(ua) ? "Máy Mac" : /Linux/.test(ua) ? "Máy Linux" : "Máy lạ";
+    const he = /Windows NT 10/.test(ua) ? "Windows 10/11" : /Android/.test(ua) ? "Android " + v(/Android ([\d.]+)/)
+      : /iPhone|iPad/.test(ua) ? "iOS " + v(/OS ([\d_]+)/) : ipad ? "iPadOS" : /Mac OS X/.test(ua) ? "macOS" : "";
+    const web = [["Zalo", /Zalo/], ["Facebook", /FBAN|FBAV/], ["Cốc Cốc", /coc_coc_browser\/(\d+)/], ["Edge", /Edg(?:A|iOS)?\/(\d+)/], ["Chrome", /(?:Chrome|CriOS)\/(\d+)/],
+      ["Firefox", /(?:Firefox|FxiOS)\/(\d+)/], ["Safari", /Version\/(\d+)/]].find(([, re]) => re.test(ua));
+    return { may, he: [he, web ? (web[0] + " " + (v(web[1]) || "")).trim() : ""].filter(Boolean).join(" · ") };
+  }
+
+  function anKhung() {
+    const e = document.getElementById("kd-cho");
+    if (e) e.remove();
+  }
+
+  async function hienKhung(goi) {
+    const ma = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("kd-may:" + goi.may)); // cùng cách tính với Code.gs
+    if (document.getElementById("kd-cho")) return;
+    const tao = (the, css, chu) => { const e = document.createElement(the); e.style.cssText = css; if (chu) e.textContent = chu; return e; };
+    const nen = tao("div", "position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,.82);display:flex;overflow:auto;padding:16px;box-sizing:border-box");
+    const hop = tao("div", "margin:auto;width:100%;max-width:440px;box-sizing:border-box;background:#fff;color:#111827;border:5px solid #f59e0b;border-radius:18px;padding:22px 20px;text-align:center;font:16px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45)");
+    nen.id = "kd-cho";
+    nen.setAttribute("role", "alertdialog");
+    nen.setAttribute("aria-label", "Đang chờ bố duyệt máy này");
+    const gio = tao("div", "font-size:54px;line-height:1.1", "⏳");
+    if (gio.animate) gio.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 1600, iterations: Infinity });
+    const bang = tao("dl", "display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:16px 0 0;padding:14px;background:#fef3c7;border-radius:12px;text-align:left;font-size:15px");
+    const t = thongTinMay(goi.ua), sau = new Uint8Array(ma, 0, 3);
+    for (const [ten, chu] of [["Máy", t.may], ["Hệ thống", t.he], ["Màn hình", screen.width + " × " + screen.height], ["Địa chỉ IP", goi.ip || "không rõ"],
+      ["Mã máy", Array.from(sau, (x) => x.toString(16).padStart(2, "0")).join("")], ["Xin lúc", new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })]]) {
+      bang.append(tao("dt", "color:#78350f", ten), tao("dd", "margin:0;font-weight:600;overflow-wrap:anywhere", chu));
+    }
+    hop.append(gio, tao("div", "font-size:23px;font-weight:800;margin:8px 0 6px", "Đang chờ bố duyệt máy này"),
+      tao("div", "font-size:17px", "Để yên trang này, duyệt xong trang tự mở."), bang);
+    nen.append(hop);
+    document.body.append(nen);
+  }
+
   function baoLoi(chu) {
     const e = new Error(chu);
     e.thongBao = chu;
@@ -302,9 +343,11 @@
     const luot = ++luotMo, het = Date.now() + CHO_TOI_DA;
     bao("Đang mở…");
     const goi = { a: "khoa", may: idMay(), mk: chuoi, trang, ua: navigator.userAgent, ip: await ipNay(),
-      man_hinh: screen.width + "x" + screen.height + " x" + devicePixelRatio + " cham " + (navigator.maxTouchPoints || 0) };
+      man_hinh: screen.width + "x" + screen.height + " x" + devicePixelRatio + " cham " + (navigator.maxTouchPoints || 0)
+        + " " + (navigator.language || "") + " " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "") };
     let dangCho = false, hong = 0;
-    for (;;) {
+    anKhung();
+    try { for (;;) {
       const x = await goiMayChu(goi).catch(() => null);
       if (luot !== luotMo) return new Promise(() => {}); // đã bấm Mở lần nữa: lượt này thôi
       if (x && x.ok && typeof x.khoa === "string") {
@@ -316,11 +359,11 @@
       }
       if (x && x.tu_choi) throw baoLoi("Bố đã từ chối máy này nên không mở được.");
       if (x && x.err) throw baoLoi(x.err);
-      if (x && x.cho_duyet) { dangCho = true; bao("Đang chờ bố duyệt máy này trên Telegram. Để yên trang này, duyệt xong trang tự mở."); }
+      if (x && x.cho_duyet) { dangCho = true; bao("Đang chờ bố duyệt máy này trên Telegram. Để yên trang này, duyệt xong trang tự mở."); await hienKhung(goi); }
       else if (!dangCho && ++hong >= 4) throw baoLoi("Không gọi được máy chủ. Kiểm tra mạng rồi bấm Mở lại.");
       if (Date.now() > het) throw baoLoi("Bố chưa duyệt máy này. Khi bố duyệt xong, bấm Mở lại.");
       await nghi(dangCho ? HOI_LAI : 1500);
-    }
+    } } finally { if (luot === luotMo) anKhung(); }
   }
 
   async function encryptFeedback(payload, password, options = {}) {
