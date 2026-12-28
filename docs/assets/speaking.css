@@ -157,3 +157,10 @@ body.rec-full #record-panel .topic-heading{grid-area:prompt;width:100%;justify-c
 .contest-cards article{position:relative;padding-left:64px;min-height:64px}
 .contest-icon{position:absolute;left:0;top:2px;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:#e8f1ff}
 .contest-icon-eov{background:#e0f5ec}.contest-icon-ioe{background:#e8f1ff}.contest-icon-toefl{background:#fff1da}
+/* Đội của con: ô khoá có hình mờ, dải 7 nấc lớn lên. */
+#pet-display .team-slot.locked{min-height:0;justify-content:flex-start;text-align:center;filter:none;opacity:1;background:#f1f3f4}.team-slot.locked .pet-art{opacity:.8}
+.lon-len{margin:18px 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}.lon-len p{margin:4px 0 10px}
+.lon-dan{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.sp .lon-buoc{flex:0 0 118px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border:2px solid #dbe6e4;border-radius:14px;background:#fff;color:inherit}
+.sp .lon-buoc.nay{border-color:#267f79;background:#e3f5f2}.lon-buoc img{width:100%;height:auto}.lon-buoc b{font-size:15px}.lon-buoc small{font-size:13px}
+.lon-xem{text-align:center}.lon-xem .spin-close{float:right}

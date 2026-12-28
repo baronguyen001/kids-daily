@@ -15,6 +15,8 @@ const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const legacy=read('sp.pet')||(!state.team.members.length?state.pet:null);
 let team=read('sp.team')||{members:legacy&&data.species[legacy.species]?[legacy]:state.team.members,active:legacy?0:state.team.active,hall:legacy?[]:state.team.hall};
 save('sp.team',team);
+// Đội trống mà sảnh còn bạn (lỡ bấm "Vào sảnh" bạn cuối cùng): đưa bạn mới nhất ra đội, nếu không màn chỉ còn ô trứng và bài nộp không cộng XP cho bạn nào.
+const duNguoi=t=>{if(!t.members.length&&t.hall?.length){t.members.push(t.hall.pop());t.active=0}return t};duNguoi(team);
 let pet=team.members[team.active]||null,species=null,mission=null;
 const oldName=legacy?.name||'',chooserHTML='';
 const stages=data.config.stages;
@@ -30,6 +32,13 @@ dialog.querySelector('.spin-close').onclick=close;dialog.addEventListener('cance
 if(unlocked){for(let i=0;i<8;i++)new Image().src=src(i);show(0);dialog.querySelector('.spin-prev').onclick=()=>show(angle-1);dialog.querySelector('.spin-next').onclick=()=>show(angle+1);dialog.querySelector('.spin-auto').onclick=e=>{if(timer){clearInterval(timer);timer=null;e.target.textContent='Tự xoay'}else{timer=setInterval(()=>show(angle+1),400);e.target.textContent='Dừng'}};image.onpointerdown=e=>{start=e.clientX;image.setPointerCapture(e.pointerId)};image.onpointermove=e=>{if(start===null)return;const steps=Math.trunc((start-e.clientX)/40);if(steps){show(angle+steps);start-=steps*40}};image.onpointerup=image.onpointercancel=()=>start=null;image.ondragstart=()=>false;
 }else{dialog.classList.add('spin-locked');dialog.querySelector('.spin-image').innerHTML=data.pets[member.species][f.key];image.src=src(0);image.style.opacity='.25';dialog.querySelector('.spin-image').append(image);dialog.querySelector('.spin-lock').textContent='🔒 Xoay 360° mở khi lên Huyền thoại';dialog.querySelector('.spin-controls').hidden=true}dialog.showModal();
 }
+const vn=n=>Number(n).toLocaleString('vi-VN');
+// Đường lớn lên của bạn đang ra trận: 7 hình thật, nấc nào cần bao nhiêu XP thân thiết.
+function duongLon(){if(!pet)return '';const f=friend(pet),nay=stages.findIndex(s=>s[1]===f.key),sau=stages[nay+1];
+return '<section class="lon-len"><h3>'+e(pet.name)+' sẽ lớn thế này</h3><p>'+(sau?'Còn '+vn(sau[0]-f.xp)+' XP thân thiết là thành '+e(sau[2])+'. Mỗi bài nói đều có XP.':'Đã là Huyền thoại!')+'</p><div class="lon-dan">'+stages.map((s,i)=>'<button type="button" class="lon-buoc '+(i<nay?'qua':i===nay?'nay':'')+'" data-buoc="'+i+'">'+data.pets[pet.species][s[1]]+'<b>'+e(s[2])+'</b><small>'+(i<nay?'✓ Đã qua':i===nay?'Đang ở đây':vn(s[0])+' XP')+'</small></button>').join('')+'</div></section>'}
+function xemBuoc(i){const s=stages[i],f=friend(pet),d=document.createElement('dialog');d.className='spin-view lon-xem';
+d.innerHTML='<button class="spin-close" aria-label="Đóng">✕</button><h3>'+e(pet.name)+' · '+e(s[2])+'</h3><div class="spin-image">'+data.pets[pet.species][s[1]]+'</div><p>'+(f.xp>=s[0]?'✓ Con đã đạt nấc này':'Còn '+vn(s[0]-f.xp)+' XP thân thiết nữa')+'</p>';
+document.body.append(d);d.addEventListener('close',()=>d.remove());d.onclick=ev=>{if(ev.target===d||ev.target.closest('.spin-close'))d.close()};d.showModal()}
 function persist(){save('sp.team',team);pet=team.members[team.active]||null;showPet()}
 const outline=m=>{const o=m.outline||{};return '<p>'+e(o.open)+'</p>'+ (o.points||[]).map(p=>'<p><small>'+e(p.idea_vi)+'</small><br>'+e(p.starter)+'</p>').join('')+'<p>'+e(o.close)+'</p>'};
 function showPet(){
@@ -44,10 +53,12 @@ const pending=Math.max(0,1+state.eggs-team.members.length-team.hall.length);
 $('#egg-notice')?.remove();if(pending)$('#game-strip summary .gamehead>div')?.insertAdjacentHTML('beforeend','<small id="egg-notice">🥚 Có trứng mới!</small>');
 box.classList.toggle('sleepy',state.sleepy);
 box.innerHTML='<h2>Đội của con</h2><div class="team-grid">'+data.config.slots.map((lv,i)=>{
-if(state.level<lv)return '<div class="team-slot locked">🔒 Lv'+lv+'</div>';
+if(state.level<lv){const kh=Object.keys(data.species).filter(s=>![...team.members,...team.hall].some(m=>m.species===s)),s=kh[(i-1)%kh.length]||'nova';return '<div class="team-slot locked">'+data.pets[s]['huyen-thoai']+'<b>🔒 Lv'+lv+'</b><small>Còn '+(lv-state.level)+' cấp là có bạn thứ '+(i+1)+'</small></div>'}
 const m=team.members[i];if(!m)return '<div class="team-slot">🥚 Ô trống</div>';
-const f=friend(m);return '<div class="team-slot">'+data.pets[m.species][f.key]+'<b>'+e(m.name)+'</b><small>'+e(f.key==='huyen-thoai'?'⭐ Huyền thoại':f.xp+' XP thân thiết')+'</small><progress value="'+(f.needed?f.into:1)+'" max="'+(f.needed||1)+'"></progress><button data-active="'+i+'" '+(i===team.active?'disabled':'')+'>Ra trận</button><button data-hall="'+i+'">Vào sảnh</button></div>'}).join('')+'</div><details><summary>Sảnh ('+team.hall.length+')</summary>'+team.hall.map((m,i)=>'<div>'+data.pets[m.species][friend(m).key]+e(m.name)+'<button data-join="'+i+'">Vào đội / đổi bạn ra trận</button></div>').join('')+'</details>'+(pending?'<button id="claim-egg">🥚 Có trứng mới!</button><div id="egg-form" '+(pet?'hidden':'')+'><h3>Chọn trứng của con</h3><div class="egg-choices">'+Object.entries(data.species).map(([k,v])=>'<button data-species="'+k+'">'+data.pets[k].trung+e(v)+'</button>').join('')+'</div><input id="pet-name" maxlength="20" aria-label="Tên bạn nhỏ"><button id="pet-choose">Chọn bạn</button><p id="pet-error" role="status"></p></div>':'');
-all('.team-slot .pet-art',box).forEach((img,i)=>{img.style.cursor='pointer';img.onclick=()=>openSpin(team.members[i],friend(team.members[i]))});
+const f=friend(m);return '<div class="team-slot">'+data.pets[m.species][f.key]+'<b>'+e(m.name)+'</b><small>'+e(f.key==='huyen-thoai'?'⭐ Huyền thoại':f.xp+' XP thân thiết')+'</small><progress value="'+(f.needed?f.into:1)+'" max="'+(f.needed||1)+'"></progress>'+(team.members.length>1?'<button data-active="'+i+'" '+(i===team.active?'disabled':'')+'>Ra trận</button><button data-hall="'+i+'">Vào sảnh</button>':'')+'</div>'}).join('')+'</div>'+duongLon()+'<details><summary>Sảnh ('+team.hall.length+')</summary>'+team.hall.map((m,i)=>'<div>'+data.pets[m.species][friend(m).key]+e(m.name)+'<button data-join="'+i+'">Vào đội / đổi bạn ra trận</button></div>').join('')+'</details>'+(pending?'<button id="claim-egg">🥚 Có trứng mới!</button><div id="egg-form" '+(pet?'hidden':'')+'><h3>Chọn trứng của con</h3><div class="egg-choices">'+Object.entries(data.species).map(([k,v])=>'<button data-species="'+k+'">'+data.pets[k].trung+e(v)+'</button>').join('')+'</div><input id="pet-name" maxlength="20" aria-label="Tên bạn nhỏ"><button id="pet-choose">Chọn bạn</button><p id="pet-error" role="status"></p></div>':'');
+all('[data-buoc]',box).forEach(b=>b.onclick=()=>xemBuoc(+b.dataset.buoc));
+{const d=$('.lon-dan',box),n=$('.lon-buoc.nay',box);if(d&&n)d.scrollLeft=n.offsetLeft-d.offsetLeft-8}
+all('.team-slot:not(.locked) .pet-art',box).forEach((img,i)=>{img.style.cursor='pointer';img.onclick=()=>openSpin(team.members[i],friend(team.members[i]))});
 all('[data-active]',box).forEach(b=>b.onclick=()=>{team.active=+b.dataset.active;persist()});
 all('[data-hall]',box).forEach(b=>b.onclick=()=>{team.hall.push(...team.members.splice(+b.dataset.hall,1));team.active=0;persist()});
 all('[data-join]',box).forEach(b=>b.onclick=()=>{const m=team.hall.splice(+b.dataset.join,1)[0];if(team.members.length<state.slots)team.members.push(m);else{team.hall.push(team.members[team.active]);team.members[team.active]=m}persist()});
@@ -58,7 +69,7 @@ all('[data-species]',box).forEach(b=>b.onclick=()=>{species=b.dataset.species;al
 $('#pet-choose').onclick=()=>{const name=$('#pet-name').value.trim();if(!species||!name||[...team.members,...team.hall].some(m=>m.name===name)){$('#pet-error').textContent='Chọn loài và đặt tên riêng cho bạn nhé!';return}const m={species,name,joined:new Date().toISOString()};(team.members.length<state.slots?team.members:team.hall).push(m);persist()};
 }
 showPet();
-document.addEventListener('kd:sync-speaking',()=>{const next=read('sp.team');if(next&&Array.isArray(next.members)){team=next;showPet()}});
+document.addEventListener('kd:sync-speaking',()=>{const next=read('sp.team');if(next&&Array.isArray(next.members)){team=duNguoi({hall:[],active:0,...next});showPet()}});
 function card(m){return '<div class="mission-content"><div class="mission-art">'+e(m.emoji||'🏆')+'</div><h3>'+e(m.title_en)+'</h3><p>'+e(m.title_vi)+' · '+e(m.minutes||5)+' phút</p><p>'+e(m.task_en||'')+'</p><ul>'+(m.questions||[]).slice(0,5).map(q=>'<li>'+e(q)+'</li>').join('')+'</ul><details class="outline"><summary>Dàn ý · My speaking plan</summary>'+outline(m)+'</details><div class="chips">'+(m.keywords||[]).slice(0,6).map(k=>'<span>'+e(k)+'</span>').join('')+'</div>'+(m.star_phrases||[]).map(p=>'<p class="star-phrase">⭐ '+e(p)+'</p>').join('')+'<button class="primary" data-mission="'+e(m.id)+'">Làm nhiệm vụ này · Let’s go!</button></div>'}
 // Dàn ý buổi ANS trong tab Phỏng vấn thử: mặc định theo ngày hôm nay, chọn buổi nào thì hiện buổi đó. Hết lịch thì tự ẩn.
 let pvPicked=null;
@@ -110,6 +121,8 @@ const ansMission=missions.find(m=>m.id===requested&&m.island_id==='ans-invention
 return {team:()=>team,topicChange:custom=>{const opt=$('#topic').selectedOptions[0];select(custom?null:missions.find(m=>m.id===opt?.dataset.mission),false)}};
 }
 function init(root){if(root.dataset.ready)return;root.dataset.ready='1';
+// Mở bài đã chấm từ mục Luyện hoặc trang bố mẹ thì nút trên cùng trả về đúng mục đó.
+{const tu=new URLSearchParams(location.search).get('tu'),a=$('a[href="../../"]',root);if(a&&['luyen','td'].includes(tu)){a.href='../../../#'+tu;a.textContent='← Về'}}
 const gameUI=initGame(root);
 const teacher=$('#teacher-audio'),child=$('#child-audio');let clipTimer,ctx,an;
 const report=e=>{let p=$('#status');if(!p){p=document.createElement('p');p.id='status';root.append(p)}p.textContent=e&&e.name==='NotAllowedError'?'Chưa được cấp quyền micro/camera. Trên iPad: Settings › Apps › Safari › Settings for Websites › Camera và Microphone chọn "Allow", rồi tải lại trang và bấm Bắt đầu.':(e.message||String(e))};
