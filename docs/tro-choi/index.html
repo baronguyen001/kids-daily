@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>Trò chơi</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png">
+<style id="css-khoa">
+*{box-sizing:border-box;margin:0;padding:0}button,input{font:inherit;color:inherit}
+body{font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",sans-serif;background:#e8f2e2;color:#17324a;font-size:19px;line-height:1.4;min-height:100vh}
+#gate,#tai{max-width:420px;margin:10vh auto;padding:0 18px}#tai{text-align:center}#gate h1{font-size:28px;margin-bottom:14px}#gate p{margin:12px 0}#gate input[type=password]{width:100%;min-height:52px;padding:10px 14px;border:2px solid #9fb6a0;border-radius:14px;background:#fff}#gate button{min-height:56px;padding:0 30px;border:0;border-radius:16px;background:#17324a;color:#fff;font-weight:700}
+</style>
+<style>
+#het{position:fixed;inset:0;z-index:99;background:#e8f2e2;color:#17324a;display:flex;align-items:center;justify-content:center;padding:20px;font-size:20px;text-align:center;font-family:ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",sans-serif}
+#het div{background:#fff;border-radius:28px;padding:34px 26px;max-width:520px}#het em{font-style:normal;font-size:76px;line-height:1.1;display:block}#het h2{font-size:28px;margin:8px 0;color:#17324a}#het p{margin-bottom:22px}
+#het a{display:block;padding:24px;border-radius:20px;background:#17324a;color:#fff;font-weight:700;font-size:22px;text-decoration:none}
+</style></head><body>
+<main id="gate"><h1>🎮 Trò chơi</h1><form id="unlock"><label for="password">Mật khẩu</label><p><input id="password" type="password" autocomplete="current-password" required></p><label><input id="remember" type="checkbox" checked> Nhớ mật khẩu trên máy này</label><p><button>Mở</button></p><p role="status" id="error"></p></form></main>
+<script id="payload" type="application/octet-stream">S0RMWQEACSfAGMIkhYO7t9VCUPmohf/6GUHUkqpm08Qx2diTcFcmS+46M5cHQfBDQJbfxyoTabETBoqq+u0QOACazk6mB58ClDiNK5sciVFgXdfGQrJaJudXP3vsv695C2EuS7B44o72HiyiDEfBuOXe2EnooB/PGXro5j/WBbI=</script><script src="../assets/crypto.js" referrerpolicy="no-referrer"></script>
+<script>
+(()=>{
+const PLAIN=null,$=s=>document.querySelector(s);let D=null,BLOB=null,MK=null;
+const doc=k=>{try{return localStorage.getItem(k)}catch{return null}},ghi=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const homNay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// Giây chơi trong ngày, chỉ tính lúc đang trong một màn. Nhớ trên máy này; phút mở trang do nhat-ky.js ghi cho bố mẹ.
+const kGiay=()=>'kd.tc.giay:'+homNay(),giay=()=>+doc(kGiay())||0;
+// Mở cùng lúc với phim: Tùng xong 3 việc chính hoặc bố mẹ mở sớm (trang con ghi). Máy bố mẹ xem thử thì không khoá, không tính giờ.
+const boMe=()=>doc('kd.trang')==='bo-me',moRoi=()=>boMe()||doc('gt:mo:tung:'+homNay())==='1'||doc('gt:som:tung:'+homNay())==='1';
+function chan(ic,h,p){if($('#het'))return;const e=document.createElement('div');e.id='het';e.setAttribute('role','dialog');e.innerHTML=`<div><em>${ic}</em><h2>${h}</h2><p>${p}</p><a href="../#phim">Về trang của con</a></div>`;document.body.append(e)}
+async function khoaTep(){const s=MK||await KD.crypto.loadPassword();if(typeof s!=='string')return s;return KD.crypto.keyFor(s,btoa(String.fromCharCode(...BLOB.slice(9,25))),new DataView(BLOB.buffer).getUint32(5,false))}
+async function layGoi(){if(D.goi)return D.goi;const r=await fetch(D.tep);if(!r.ok)throw Error('HTTP '+r.status);const b=await r.arrayBuffer();
+ if(b.byteLength<53||new TextDecoder().decode(new Uint8Array(b,0,4))!=='KDPF')throw Error('định dạng');
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,25,12)},await khoaTep(),b.slice(37))))}
+function dem(){let sauXong=0;setInterval(()=>{if(boMe()||document.hidden)return;const g=Khung.g,choi=g.che==='choi'&&!g.xong&&!g.tamDung;if(choi){ghi(kGiay(),giay()+1);sauXong=0}else sauXong++;
+ // Hết giờ thì cho chơi nốt màn (tối đa thêm 2 phút), xem kết quả 6 giây rồi mới dừng.
+ const du=giay()-D.phut*60;if(du>=0&&(!choi&&sauXong>=6||du>=120)){if(choi)Khung.dung?.();chan('🌙','Hết giờ chơi hôm nay',`Con đã chơi đủ ${D.phut} phút. Mai chơi tiếp nhé.`)}},1000)}
+async function batDau(d){D=d;$('#gate')?.remove();
+ if(!moRoi())return chan('🔒','Trò chơi chưa mở','Con làm xong việc chính hôm nay là chơi được.');
+ if(!boMe()&&giay()>=D.phut*60)return chan('🌙','Hết giờ chơi hôm nay',`Con đã chơi đủ ${D.phut} phút. Mai chơi tiếp nhé.`);
+ const t=document.createElement('p');t.id='tai';t.setAttribute('role','status');t.textContent='Đang mở trò chơi…';document.body.append(t);
+ let G;try{G=await layGoi()}catch(e){t.innerHTML='Chưa tải được trò chơi. Kiểm tra mạng rồi <a href="">thử lại</a>.';return}
+ const url={};for(const [k,[kieu,b]] of Object.entries(G.tep))url[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:kieu}));
+ window.TEP=k=>url[k]||'';
+ const s=document.createElement('style');s.textContent=G.css.replace(/url\(((?:tranh|fonts)\/[^)]+)\)/g,(m,k)=>`url(${TEP(k)})`);document.head.append(s);$('#css-khoa').remove();t.remove();
+ document.body.insertAdjacentHTML('beforeend',G.html);const j=document.createElement('script');j.textContent=G.js;document.body.append(j);dem()}
+window.addEventListener('DOMContentLoaded',()=>{if(PLAIN)return batDau(PLAIN);BLOB=Uint8Array.from(atob($('#payload').textContent),c=>c.charCodeAt(0));
+ const mo=async(pw,nho)=>{let x;try{pw=await(KD.crypto.moKhoa?.(pw)??pw);x=await KD.crypto.decryptBuffer(BLOB.buffer,pw);await KD.crypto.savePassword(pw,nho,BLOB.buffer)}catch(e){KD.crypto.clearPassword();$('#error').textContent=e.thongBao||'Không mở được trang. Kiểm tra mật khẩu.';return}MK=pw;batDau(x.data)};
+ $('#unlock').onsubmit=e=>{e.preventDefault();mo($('#password').value,$('#remember').checked)};KD.crypto.loadPassword().then(k=>{if(k)mo(k,KD.crypto.isRemembered())})});
+})();
+</script></body></html>
