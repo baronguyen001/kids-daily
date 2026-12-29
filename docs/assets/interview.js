@@ -2,9 +2,12 @@
 const $=s=>document.querySelector(s),C=window.InterviewCore;
 function resultInit(){
  const cfg=C.docCauHinh(document);document.querySelectorAll('.pv-mau').forEach(el=>{el.hidden=C.anMau(cfg,C.homNay(),el.dataset.nhom);});
- document.querySelectorAll('.pv-sample-play:not([data-ready])').forEach(b=>{b.dataset.ready='1';b.onclick=async()=>{const a=b.nextElementSibling;try{await window.SpeakingAssets.load(a);await a.play();}catch{b.textContent='Chưa nghe được, con thử lại nhé';}};});
+ document.querySelectorAll('.pv-sample-play:not([data-ready])').forEach(b=>{b.dataset.ready='1';b.onclick=async()=>{const a=b.nextElementSibling;try{await window.SpeakingAssets.load(a);await a.play();}catch(e){if(!window.SpeakingSound?.failed(e,b))b.textContent='Chưa nghe được, con thử lại nhé';}};});
  document.querySelectorAll('.pv-result-picture:not([data-ready])').forEach(img=>{img.dataset.ready='1';window.SpeakingAssets.load(img).catch(()=>{});});
- document.querySelectorAll('.pv-clip:not([data-ready])').forEach(button=>{button.dataset.ready='1';button.onclick=async()=>{const video=$('#child-video')||$('#child-audio');if(!video)return;await window.SpeakingAssets.load(video);video.hidden=false;video.currentTime=+button.dataset.t;await video.play();};});
+ document.querySelectorAll('.pv-clip:not([data-ready])').forEach(button=>{button.dataset.ready='1';button.onclick=async()=>{const video=$('#child-video')||$('#child-audio');if(!video)return;
+  // Trang chỉ ghi giờ bắt đầu từng câu: câu này hết khi câu kế bắt đầu; câu cuối nghe tới hết buổi.
+  const from=+button.dataset.t,end=Math.min(...[...document.querySelectorAll('.pv-clip')].map(b=>+b.dataset.t).filter(t=>t>from));
+  try{await window.SpeakingAssets.load(video);video.hidden=false;video.ontimeupdate=null;video.currentTime=from;video.ontimeupdate=()=>{if(!video.seeking&&video.currentTime>=end){video.ontimeupdate=null;video.pause();}};await video.play();}catch(e){if(!window.SpeakingSound?.failed(e,button))button.textContent='Chưa nghe được, con thử lại nhé';}};});
 }
 function init(){
  resultInit();
