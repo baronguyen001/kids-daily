@@ -14,6 +14,7 @@
   const TRANG = !duong.length ? 'cua' : duong[0] === 'speaking' && duong[1] === 'r' ? 'ket-qua-noi' : duong[0] === 'speaking' && duong[1] === 'admin' ? 'vi' : duong[0].replace('.html', '');
   // Máy của bố mẹ mở trang con thì tính cho bố mẹ, để số liệu của Tùng không lẫn lượt bố mẹ xem thử.
   function ai() {
+    if (TRANG === 'bach') return 'bach';
     if (TRANG === 'giai-tri') { let c; try { c = S.con; } catch {} if ((c || new URLSearchParams(location.search).get('con')) === 'bach') return 'bach'; }
     return TRANG === 'bo-me' || TRANG === 'vi' || L['kd.trang'] === 'bo-me' ? 'bome' : 'tung';
   }
