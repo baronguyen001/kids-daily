@@ -17,9 +17,9 @@ function init(){
  stage.addEventListener('touchmove',event=>{if(event.touches.length>1)event.preventDefault();},{passive:false});
  const params=new URLSearchParams(location.search),scale=params.get('pvtest')==='1'?0.1:1;
  for(const [key,id,allowed] of [['school','pv-school',['ans','nshn']],['lang','pv-lang',['en','vi','mix']]])if(allowed.includes(params.get(key))&&(key!=='school'||!/^(ans|nshn)-/.test(params.get('mission')||''))){$('#'+id).value=params.get(key);$('#'+id).dispatchEvent(new Event('change'));}
- 
+
  let session=null,wake=null,threshold=.025,activeQuestion,followups=new Set(),follow=false,lastPraise=0;
- let bank,stream,rec,ctx,analyser,frame,started,questions,records,askedHistory=[],index=-1,current,state,playing=false,transition=false,running=false,token=0;
+ let bank,stream,rec,ctx,analyser,frame,started,questions,records,askedHistory=[],index=-1,current,state,playing=false,transition=false,running=false,token=0,completedSession=false;
  const seconds=()=> (performance.now()-started)/1000;
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  function error(e){$('#pv-error').textContent=e.message||String(e);}
@@ -58,12 +58,12 @@ function init(){
     if(choices.length){lastPraise=choices[Math.floor(Math.random()*choices.length)];await say(bank.leads[lang+'-praise-'+lastPraise]);if(!valid(myToken))return;}
     if(index===7&&bank.leads[lang+'-half']){await say(bank.leads[lang+'-half']);if(!valid(myToken))return;for(let n=3;n;n--){$('#pv-clock').textContent='Nghỉ '+n;await delay(1000*scale);if(!valid(myToken))return;}}
    }
-   if(index>=questions.length-1&&(follow||!followups.has(questions[index].id))){await say(bank.leads[questions[index].lang+'-end']);if(!valid(myToken))return;finish();return;}
+   if(index>=questions.length-1&&(follow||!followups.has(questions[index].id))){await say(bank.leads[questions[index].lang+'-end']);if(!valid(myToken))return;completedSession=true;finish();return;}
    await delay(800*scale);if(!running||myToken!==token)return;
    let q;
    if(!follow&&index>=0&&followups.has(questions[index].id)){const main=questions[index];q={...main.followup,id:main.id+'#f',parent:main.id,lang:main.lang};follow=true;}
    else{follow=false;q=questions[++index];}
-   activeQuestion=q;state=C.speechState();
+   activeQuestion=q;state=C.speechState();done.disabled=false;repeat.disabled=false;
    askedHistory=[...askedHistory.filter(id=>id!==q.id),q.id].slice(-600);
    try{localStorage.setItem('pv.asked',JSON.stringify(askedHistory));}catch{}
    current=C.questionRecord(q,seconds());
@@ -88,7 +88,7 @@ function init(){
   }frame=requestAnimationFrame(meter);
  }
  start.onclick=async()=>{
-  if(running||window.SpeakingSession?.isBusy())return;if(window.SpeakingSession?.hasPending()){window.SpeakingSession.askDiscard(()=>start.onclick());return;}running=true;const myToken=++token;session={token:myToken};records=[];current=null;index=-1;rec=null;stream=null;ctx=null;state=null;playing=false;transition=false;started=performance.now();stage.hidden=false;$('#pv-question').textContent='Chuẩn bị…';$('#pv-picture').hidden=true;$('#pv-picture').removeAttribute('src');$('#pv-help-text').textContent='';$('#pv-hint').textContent='';$('#pv-count').textContent='';$('#pv-stop').textContent='⏹ Dừng';start.disabled=true;holdWake();$('#pv-error').textContent='';window.SpeakingSession?.setBusy(true);
+  if(running||window.SpeakingSession?.isBusy())return;if(window.SpeakingSession?.hasPending()){window.SpeakingSession.askDiscard(()=>start.onclick());return;}running=true;const myToken=++token;session={token:myToken};records=[];current=null;index=-1;completedSession=false;rec=null;stream=null;ctx=null;state=null;playing=false;transition=false;started=performance.now();stage.hidden=false;$('#pv-question').textContent='Chuẩn bị…';$('#pv-picture').hidden=true;$('#pv-picture').removeAttribute('src');$('#pv-help-text').textContent='';$('#pv-hint').textContent='';$('#pv-count').textContent='';$('#pv-stop').textContent='⏹ Dừng';start.disabled=true;holdWake();$('#pv-error').textContent='';window.SpeakingSession?.setBusy(true);
   // Unlock this same audio element synchronously inside the user gesture.
   audio.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==';
   const unlocked=audio.play();if(unlocked)unlocked.then(()=>{if(valid(myToken)&&!playing)audio.pause();}).catch(()=>{});
@@ -110,15 +110,15 @@ function init(){
    rec.ondataavailable=e=>{if(e.data.size){chunks.push(e.data);window.SpeakingSession?.store('put','c'+String(chunkIndex++).padStart(6,'0'),e.data);window.SpeakingSession?.store('put','pvmeta',{kind:'interview',mission_id:null,school,lang_mode:mode,questions:records,retry:params.has('retry'),topic:(params.has('retry')?'Luyện lại phỏng vấn ':'Phỏng vấn ')+(school==='ans'?'ANS':'Ngôi Sao HN')+' · '+({en:'Tiếng Anh',vi:'Tiếng Việt',mix:'Trộn'}[mode])});}};
    rec.onerror=()=>{error(Error('Lỗi ghi hình. Hãy thử lại.'));finish();};
    rec.onstop=async()=>{if(current){current.t_end=+seconds().toFixed(2);current.ended_by='stop';records.push(current);current=null;}running=false;++token;const duration=seconds(),meta={kind:'interview',mission_id:null,school,lang_mode:mode,questions:records,retry:params.has('retry'),topic:(params.has('retry')?'Luyện lại phỏng vấn ':'Phỏng vấn ')+(school==='ans'?'ANS':'Ngôi Sao HN')+' · '+({en:'Tiếng Anh',vi:'Tiếng Việt',mix:'Trộn'}[mode])};
-    const file=new File(chunks,'phong-van.'+(rec.mimeType.includes('mp4')?'mp4':'webm'),{type:rec.mimeType});try{await window.SpeakingSession?.accept({file,meta:{...meta,threshold},duration});}finally{cleanup();}};
+    const file=new File(chunks,'phong-van.'+(rec.mimeType.includes('mp4')?'mp4':'webm'),{type:rec.mimeType});try{await window.SpeakingSession?.accept({file,meta:{...meta,threshold},duration});}finally{cleanup();}if(C.shouldAutoSend(completedSession,records))await window.SpeakingSession?.autoSend();};
    records=[];current=null;index=-1;state=null;transition=false;running=true;started=performance.now();rec.start(1000);
    $('#pv-question').textContent='Con ngồi im 2 giây nhé…';const noise=[];for(let n=0;n<20;n++){const bytes=new Uint8Array(analyser.fftSize);analyser.getByteTimeDomainData(bytes);noise.push(Math.sqrt(bytes.reduce((sum,v)=>sum+((v-128)/128)**2,0)/bytes.length));await delay(100*scale);if(!valid(myToken))return;}threshold=C.noiseThreshold(noise);meter();
    transition=true;await say(bank.leads[questions[0].lang+'-intro']);if(!valid(myToken))return;transition=false;if(running)advance('button');
   }catch(e){if(!valid(myToken))return;if(e.name==='NotAllowedError'){const h=$('#perm-hint');if(h)h.hidden=false;error(Error('Hãy cho phép Camera và Microphone trong cài đặt Safari.'));}else error(e);finish();}
  };
- $('#pv-help').onclick=()=>{if(!current||!state)return;current.hint_level=Math.min(2,current.hint_level+1);const q=activeQuestion;$('#pv-help-text').textContent=current.hint_level===1?q.hint:q.sample;$('#pv-help').textContent=current.hint_level===1?'💡 Xem câu mẫu':'💡 Câu mẫu';C.showHint(state,seconds());};
- done.onclick=()=>{if(!playing&&current&&seconds()-current.t_ask>=1)advance('button');};
- repeat.onclick=async()=>{if(playing||transition||!current)return;const holdUntil=state.holdUntil;state=C.speechState();state.holdUntil=holdUntil;current.repeats++;try{await say(activeQuestion.audio);}catch(e){error(e);}};
+ $('#pv-help').onclick=()=>{if(!current||!state)return;C.cancelDone(state);done.disabled=playing;repeat.disabled=playing;current.hint_level=Math.min(2,current.hint_level+1);const q=activeQuestion;$('#pv-help-text').textContent=current.hint_level===1?q.hint:q.sample;$('#pv-help').textContent=current.hint_level===1?'💡 Xem câu mẫu':'💡 Câu mẫu';C.showHint(state,seconds(),scale);};
+ done.onclick=()=>{if(!playing&&!transition&&current&&seconds()-current.t_ask>=1*scale){C.requestDone(state,seconds());done.disabled=true;repeat.disabled=true;}};
+ repeat.onclick=async()=>{if(playing||transition||!current)return;const previous=state;state=C.speechState();state.holdUntil=previous.holdUntil;state.voiced=previous.voiced;state.answer=previous.answer;state.firstVoice=previous.firstVoice;current.repeats++;try{await say(activeQuestion.audio);}catch(e){error(e);}};
  let stopAt=0;
  $('#pv-stop').onclick=()=>{if(!running)return;if(performance.now()>stopAt){stopAt=performance.now()+3000;$('#pv-stop').textContent='Bấm lần nữa để dừng';setTimeout(()=>{if(performance.now()>=stopAt)$('#pv-stop').textContent='⏹ Dừng';},3100);return;}stopAt=0;finish();};
  $('#pv-show').onclick=()=>{if(current){current.text_shown=true;$('#pv-question').textContent=activeQuestion.text;$('#pv-show').hidden=true;}};
